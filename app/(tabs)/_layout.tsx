@@ -5,6 +5,7 @@ import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { HomeIcon, SearchIcon, UserIcon } from 'lucide-react-native';
 import { useTheme } from '@react-navigation/native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import { ThemeToggle } from '@/components/ui/theme-toggle';
 
 const TAB_HEIGHT = 65;
 const PILL_SIZE = 44;
@@ -109,8 +110,7 @@ function CustomTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
               height: '100%',
             }}
             accessibilityRole="button"
-            accessibilityState={isFocused ? { selected: true } : {}}
-          >
+            accessibilityState={isFocused ? { selected: true } : {}}>
             <View style={{ padding: 8, borderRadius: 50, marginTop: 10 }}>
               <IconComp color={isFocused ? colors.background : colors.text} size={24} />
             </View>
@@ -122,8 +122,18 @@ function CustomTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
 }
 
 export default function TabsLayout() {
+  const { colors, dark } = useTheme();
   return (
-    <Tabs screenOptions={{ headerShown: false }} tabBar={(props) => <CustomTabBar {...props} />}>
+    <Tabs
+      screenOptions={{
+        headerShown: true,
+        headerRight: () => <ThemeToggle />,
+        headerStyle: {
+          height: 80,
+          backgroundColor: colors.background
+        },
+      }}
+      tabBar={(props) => <CustomTabBar {...props} />}>
       <Tabs.Screen name="index" options={{ title: 'Home' }} />
       <Tabs.Screen name="search" options={{ title: 'Search' }} />
       <Tabs.Screen name="profile" options={{ title: 'Profile' }} />
