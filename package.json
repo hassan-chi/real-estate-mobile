@@ -3,11 +3,15 @@
   "main": "expo-router/entry",
   "version": "1.0.0",
   "scripts": {
-    "dev": "expo start -c",
-    "android": "expo start -c --android",
-    "ios": "expo start -c --ios",
-    "web": "expo start -c --web",
-    "clean": "rm -rf .expo node_modules"
+    "android": "expo run:android",
+    "ios": "expo run:ios",
+    "start": "expo start",
+    "prebuild": "expo prebuild",
+    "ios-prebuild": "rm -rf ios && expo prebuild --platform ios --clean",
+    "android-prebuild": "rm -rf android && expo prebuild --platform android --clean",
+    "lint": "eslint \"**/*.{js,jsx,ts,tsx}\" --ignore-pattern \"modules/*\" --ignore-pattern \"android/*\" --ignore-pattern \"lib/core/config/fernet/**/*.js\"   && prettier -c \"**/*.{js,jsx,ts,tsx,json}\" --ignore-pattern \"modules/*\" --ignore-pattern \"lib/core/config/fernet/**/*.js\" --ignore-pattern \"android/*\"",
+    "format": "eslint \"**/*.{js,jsx,ts,tsx}\" --fix --ignore-pattern \"modules/*\" --ignore-pattern \"lib/core/config/fernet/**/*.js\" --ignore-pattern \"android/*\" && prettier \"**/*.{js,jsx,ts,tsx,json}\" --write --ignore-pattern \"modules/*\" --ignore-pattern \"lib/core/config/fernet/**/*.js\" --ignore-pattern \"android/*\"",
+    "web": "expo start --web"
   },
   "dependencies": {
     "@react-navigation/native": "^7.0.0",
@@ -38,6 +42,7 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "expo": "~54.0.29",
+    "expo-blur": "~15.0.8",
     "expo-constants": "~18.0.12",
     "expo-haptics": "~15.0.8",
     "expo-linking": "~8.0.10",
