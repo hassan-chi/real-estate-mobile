@@ -1,15 +1,18 @@
-import React, { useEffect, useState } from 'react';
-import { View, Pressable, LayoutChangeEvent, StyleProp, ViewStyle } from 'react-native';
-import { Tabs } from 'expo-router';
+import React, { useCallback, useEffect, useState } from 'react';
+import { View, Pressable, LayoutChangeEvent, StyleProp, ViewStyle, Platform, StyleSheet } from 'react-native';
+import { Tabs, useFocusEffect } from 'expo-router';
 import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { HomeIcon, SearchIcon, UserIcon } from 'lucide-react-native';
 import { useTheme } from '@react-navigation/native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
-import { ThemeToggle } from '@/components/ui/theme-toggle';
+import useAuth from '@/lib/feature/User/store/useAuth';
+import useUser from '@/lib/feature/User/hooks/use-user';
+import { useRequestCheck } from '@/lib/shared/hooks/use-request-check';
+import { BlurView } from 'expo-blur';
 
-const TAB_HEIGHT = 65;
-const PILL_SIZE = 44;
-const PILL_TOP = 10;
+const TAB_HEIGHT = 85;
+const PILL_SIZE = 48; // Slightly larger for better icon fit
+const PILL_TOP = 8; // Adjust based on new height
 
 type LayoutMap = Record<number, { x: number; w: number }>;
 
@@ -32,43 +35,44 @@ function CustomTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
 
   const containerStyle: StyleProp<ViewStyle> = {
     position: 'absolute',
-    left: 20,
-    right: 20,
-    bottom: 20,
+    left: 16,
+    right: 16,
+    bottom: 20, // Lifted up slightly more
     height: TAB_HEIGHT,
-    paddingTop: 0,
-    paddingBottom: 10,
-    borderRadius: 20,
-    backgroundColor: colors.background,
+    paddingTop: 8,
+    paddingBottom: 8,
+    borderRadius: 35,
+    backgroundColor: dark ? 'rgba(0,0,0,0.75)' : 'rgba(255,255,255,0.85)',
+    overflow: 'hidden',
 
-    // border for dark mode visibility (also ok for light mode)
-    borderWidth: 1,
-    borderColor: dark ? 'rgba(255,255,255,0.18)' : 'rgba(0,0,0,0.08)',
+    // border for dark mode visibility - increased contrast
+    borderWidth: 1.5,
+    borderColor: dark ? 'rgba(255,255,255,0.15)' : 'rgba(255,255,255,0.8)',
 
-    // shadow only in light mode
+    // enhanced shadow - increased opacity and radius
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: dark ? 0 : 0.25,
-    shadowRadius: dark ? 0 : 3.84,
-    elevation: dark ? 0 : 5,
+    shadowOffset: { width: 0, height: 12 },
+    shadowOpacity: 0.3,
+    shadowRadius: 24,
+    elevation: 12,
 
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-around',
   };
 
-  return (
-    <View style={containerStyle}>
+  const renderTabs = () => (
+    <>
       {/* Sliding active background */}
       <Animated.View
         style={[
           {
             position: 'absolute',
-            top: PILL_TOP,
+            top: PILL_TOP, // Adjusted top position
             left: 0,
             width: PILL_SIZE,
             height: PILL_SIZE,
-            borderRadius: 999,
+            borderRadius: 20, // Softer radius
             backgroundColor: colors.primary,
           },
           pillStyle,
@@ -76,6 +80,14 @@ function CustomTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
       />
 
       {state.routes.map((route, index) => {
+        const { options } = descriptors[route.key];
+        const label =
+          options.tabBarLabel !== undefined
+            ? options.tabBarLabel
+            : options.title !== undefined
+              ? options.title
+              : route.name;
+
         const isFocused = state.index === index;
 
         const onLayout = (e: LayoutChangeEvent) => {
@@ -91,7 +103,7 @@ function CustomTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
           });
 
           if (!isFocused && !event.defaultPrevented) {
-            navigation.navigate(route.name as never);
+            navigation.navigate(route.name);
           }
         };
 
@@ -108,29 +120,76 @@ function CustomTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
               alignItems: 'center',
               justifyContent: 'center',
               height: '100%',
+              zIndex: 10,
+              gap: 4
             }}
             accessibilityRole="button"
             accessibilityState={isFocused ? { selected: true } : {}}>
-            <View style={{ padding: 8, borderRadius: 50, marginTop: 10 }}>
+            <View style={{
+              width: PILL_SIZE,
+              height: PILL_SIZE,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}>
               <IconComp color={isFocused ? colors.background : colors.text} size={24} />
             </View>
+            <Animated.Text style={{
+              fontSize: 11,
+              fontWeight: '600',
+              color: isFocused ? (dark ? '#fff' : '#000') : colors.text,
+              opacity: isFocused ? 1 : 0.6
+            }}>
+              {label as string}
+            </Animated.Text>
           </Pressable>
         );
       })}
+    </>
+  );
+
+  if (Platform.OS === 'ios') {
+    return (
+      <View style={[containerStyle, { backgroundColor: 'transparent' }]}>
+        <BlurView intensity={60} tint={dark ? 'dark' : 'light'} style={StyleSheet.absoluteFill} pointerEvents="none" />
+        <View style={[StyleSheet.absoluteFill, { backgroundColor: dark ? 'rgba(0,0,0,0.5)' : 'rgba(255,255,255,0.6)' }]} pointerEvents="none" />
+        {renderTabs()}
+      </View>
+    );
+  }
+
+  return (
+    <View style={containerStyle}>
+      {renderTabs()}
     </View>
   );
 }
 
 export default function TabsLayout() {
   const { colors, dark } = useTheme();
+  const { setUser } = useAuth();
+  const userQuery = useUser();
+  useRequestCheck({
+    service: userQuery,
+    queryKey: ['users'],
+    extraCallableOnSuccess: () => {
+      if (userQuery.data) {
+        setUser(userQuery.data);
+      }
+    },
+  });
+
+  useFocusEffect(
+    useCallback(() => {
+      userQuery.refetch();
+    }, [])
+  );
   return (
     <Tabs
       screenOptions={{
-        headerShown: true,
-        headerRight: () => <ThemeToggle />,
+        headerShown: false,
         headerStyle: {
           height: 80,
-          backgroundColor: colors.background
+          backgroundColor: colors.background,
         },
       }}
       tabBar={(props) => <CustomTabBar {...props} />}>

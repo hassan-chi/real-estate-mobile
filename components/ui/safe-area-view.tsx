@@ -13,7 +13,7 @@ export function SafeAreaView({ className = "", ...props }: Props) {
   return (
     <UniSafeAreaView
       {...props}
-      className={`flex-1 bg-background mt-5 mx-2 ${className}`}
+      className={`flex-1 bg-background ${className}`}
     />
   );
 }
