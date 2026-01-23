@@ -12,7 +12,7 @@ axiosInstance.interceptors.request.use(
   },
   (error) => {
     return Promise.reject(error);
-  },
+  }
 );
 axiosInstance.interceptors.response.use(
   async (response) => {
@@ -21,28 +21,13 @@ axiosInstance.interceptors.response.use(
   },
   async (error) => {
     // Axios already parses JSON error responses, no need to parse again
-    if (error.response && error.response.status === 401) {
-      return Promise.reject({
-        data: {
-          status: error?.response?.data?.status || 'fail',
-          message:
-            error?.response?.data?.message ||
-            'جلستك قد انتهت. يرجى تسجيل الدخول مرة أخرى',
-        },
-        status: 401,
-        statusText: 'Unauthorized',
-        headers: error.response.headers,
-        config: error.config,
-      });
-    }
 
     if (error.response && error.response.status === 403) {
       return Promise.reject({
         data: {
-          status: error?.response?.data?.status || 'fail',
+          status: error?.response?.data?.title || 'fail',
           message:
-            error?.response?.data?.message ||
-            'ليس لديك صلاحية للوصول إلى هذا المحتوى',
+            error?.response?.data?.message || 'You do not have permission to perform this action.',
         },
         status: 403,
         statusText: 'Forbidden',
@@ -54,9 +39,8 @@ axiosInstance.interceptors.response.use(
     if (error.response && error.response.status === 406) {
       return Promise.reject({
         data: {
-          status: error?.response?.data?.status || 'fail',
-          message:
-            error?.response?.data?.message || 'حدث خطأ. يرجى المحاولة مرة أخرى',
+          status: error?.response?.data?.title || 'fail',
+          message: error?.response?.data?.message || 'Something went wrong. Please try again.',
         },
         status: 406,
         statusText: 'Not Acceptable',
@@ -68,8 +52,8 @@ axiosInstance.interceptors.response.use(
     if (error.response && error.response.status === 404) {
       return Promise.reject({
         data: {
-          status: error?.response?.data?.status || 'fail',
-          message: error?.response?.data?.message || 'لم يتم العثور على نتائج',
+          status: error?.response?.data?.title || 'fail',
+          message: error?.response?.data?.message || 'No resource found.',
         },
         status: 404,
         statusText: 'Not Found',
@@ -80,13 +64,11 @@ axiosInstance.interceptors.response.use(
 
     return Promise.reject({
       data: {
-        status: error.response?.data?.status || 'fail',
-        message:
-          error.response?.data?.message ||
-          'حدث خطأ. يرجى المحاولة مرة أخرى لاحقًا',
+        status: error.response?.data?.title || 'fail',
+        message: error.response?.data?.message || 'Something went wrong. Please try again later.',
       },
     });
-  },
+  }
 );
 
 export default axiosInstance;

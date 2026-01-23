@@ -7,7 +7,7 @@ import useAuth from '@/lib/feature/User/store/useAuth';
 
 const Layout = () => {
   const { isAuthenticated } = useAuth();
-  const userQuery = useUser({ enabled: isAuthenticated });
+  const userQuery = useUser(isAuthenticated);
   const router = useRouter();
   const segments = useSegments();
 
