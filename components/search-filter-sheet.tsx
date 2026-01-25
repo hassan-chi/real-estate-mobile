@@ -102,7 +102,7 @@ export function SearchFilterSheet({ onApply, initialFilters, trigger }: SearchFi
                     <View className="flex-row items-center justify-between border-b border-border px-4 py-3">
                         <Text className="text-lg font-semibold">Filters</Text>
                         <TouchableOpacity onPress={() => bottomSheetModalRef.current?.dismiss()}>
-                            <X size={24} className="text-muted-foreground" />
+                            <X color={isDarkMode ? '#ffffff' : '#000000'} size={24} />
                         </TouchableOpacity>
                     </View>
 

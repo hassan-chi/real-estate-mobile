@@ -1,6 +1,5 @@
 import { View, Image, Pressable, TouchableOpacity } from 'react-native';
 import { Text } from '@/components/ui/text';
-import { Badge } from '@/components/ui/badge';
 import { BedDouble, Bath, Ruler, MapPin, Heart, Star } from 'lucide-react-native';
 import { useUniwind } from 'uniwind';
 import { cn } from '@/lib/utils';
@@ -88,7 +87,7 @@ export function PropertyCard({ property, onPress }: PropertyCardProps) {
                             {property.title || property.location.split(',')[0]}
                         </Text>
                         <View className="flex-row items-center gap-1 mt-1">
-                            <MapPin size={14} className="text-muted-foreground" />
+                            <MapPin color={isDarkMode ? "#fff" : "#000"} size={14} />
                             <Text className="text-muted-foreground text-sm flex-1" numberOfLines={1}>
                                 {property.location}
                             </Text>
@@ -127,7 +126,7 @@ function SpecComp({ icon: Icon, label }: { icon: any, label: string }) {
                 "w-8 h-8 rounded-full items-center justify-center",
                 isDarkMode ? "bg-muted/20" : "bg-primary/5"
             )}>
-                <Icon size={16} className={isDarkMode ? "text-muted-foreground" : "text-primary/70"} />
+                <Icon size={16} color={isDarkMode ? "#fff" : "#000"} />
             </View>
             <Text className="text-sm font-medium text-muted-foreground">{label}</Text>
         </View>
