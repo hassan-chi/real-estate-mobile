@@ -6,7 +6,6 @@ import ImageViewing from "react-native-image-viewing";
 import { Text } from '@/components/ui/text';
 import { Button } from '@/components/ui/button';
 import {
-    ArrowLeft,
     MapPin,
     BedDouble,
     Bath,
@@ -168,7 +167,7 @@ export default function PropertyDetailsScreen() {
                         <Text className="font-medium">Message</Text>
                     </View>
                 </Button>
-                <Button className="flex-1">
+                <Button className="flex-1" variant="outline">
                     <View className="flex-row items-center gap-2">
                         <DollarSign size={18} color={isDarkMode ? "#fff" : "#000"} />
                         <Text className="font-medium">Buy</Text>
@@ -177,22 +176,34 @@ export default function PropertyDetailsScreen() {
             </View>
 
             {/* Image Viewer */}
-            <ImageViewing
-                images={viewerImages}
-                imageIndex={currentIndex}
-                visible={isViewerVisible}
-                onRequestClose={() => setIsViewerVisible(false)}
-                HeaderComponent={() => (
-                    <View className={`${Platform.OS === 'android' && 'mt-10 mx-5'}`}>
-                        <TouchableOpacity
-                            onPress={() => setIsViewerVisible(false)}
-                            className="bg-black/50 p-2 rounded-full"
-                        >
-                            <X color="white" size={24} />
-                        </TouchableOpacity>
-                    </View>
-                )}
-            />
+            {
+                Platform.OS === "android" ? (
+                    <ImageViewing
+                        images={viewerImages}
+                        imageIndex={currentIndex}
+                        visible={isViewerVisible}
+                        onRequestClose={() => setIsViewerVisible(false)}
+                        HeaderComponent={() => (
+                            <View className={`${Platform.OS === 'android' && 'mt-10 mx-5'}`}>
+                                <TouchableOpacity
+                                    onPress={() => setIsViewerVisible(false)}
+                                    className="bg-black/50 p-2 rounded-full"
+                                >
+                                    <X color="white" size={24} />
+                                </TouchableOpacity>
+                            </View>
+                        )}
+                    />)
+                    : (
+                        <ImageViewing
+                            images={viewerImages}
+                            imageIndex={currentIndex}
+                            visible={isViewerVisible}
+                            onRequestClose={() => setIsViewerVisible(false)}
+                        />
+                    )
+            }
+
         </SafeAreaView>
     );
 }

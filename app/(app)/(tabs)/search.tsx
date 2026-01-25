@@ -101,7 +101,7 @@ export default function SearchScreen() {
             "flex-1 flex-row items-center gap-2 px-3 py-2.5 rounded-xl border",
             isDarkMode ? "bg-muted/10 border-border" : "bg-white border-input"
           )}>
-            <SearchIcon size={20} className="text-muted-foreground" />
+            <SearchIcon color={isDarkMode ? "#fff" : "#000"} size={20} className="text-muted-foreground" />
             <TextInput
               placeholder="Search properties..."
               value={searchQuery}

@@ -165,9 +165,9 @@ function CustomTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
 }
 
 export default function TabsLayout() {
-  const { colors, dark } = useTheme();
-  const { setUser } = useAuth();
-  const userQuery = useUser();
+  const { colors } = useTheme();
+  const { setUser , isAuthenticated } = useAuth();
+  const userQuery = useUser(isAuthenticated);
   useRequestCheck({
     service: userQuery,
     queryKey: ['users'],
@@ -177,12 +177,6 @@ export default function TabsLayout() {
       }
     },
   });
-
-  useFocusEffect(
-    useCallback(() => {
-      userQuery.refetch();
-    }, [])
-  );
   return (
     <Tabs
       screenOptions={{
