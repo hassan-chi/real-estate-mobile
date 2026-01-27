@@ -3,23 +3,12 @@ import { Text } from '@/components/ui/text';
 import { BedDouble, Bath, Ruler, MapPin, Heart, Star } from 'lucide-react-native';
 import { useUniwind } from 'uniwind';
 import { cn } from '@/lib/utils';
+import { PropertyListItem } from '@/lib/feature/Property/types/property';
+import { MEDIA_URL } from '@/lib/core/config/constants';
 
-export interface Property {
-    id: string;
-    title?: string;
-    image: string;
-    price: number;
-    type: 'Apartment' | 'House';
-    location: string;
-    beds: number;
-    baths: number;
-    area: number;
-    rating?: number;
-    period?: string;
-}
 
 interface PropertyCardProps {
-    property: Property;
+    property: PropertyListItem;
     onPress?: () => void;
 }
 
@@ -29,8 +18,6 @@ export function PropertyCard({ property, onPress }: PropertyCardProps) {
 
     const formatPrice = (price: number) => {
         return new Intl.NumberFormat('en-US', {
-            style: 'currency',
-            currency: 'USD',
             maximumFractionDigits: 0,
         }).format(price);
     };
@@ -46,7 +33,7 @@ export function PropertyCard({ property, onPress }: PropertyCardProps) {
             {/* Image Section */}
             <View className="relative h-60 w-full">
                 <Image
-                    source={{ uri: property.image }}
+                    source={{ uri: MEDIA_URL + property?.images?.filter((img) => img.is_cover)[0].url || 'https://via.placeholder.com/400x300?text=No+Image' }}
                     className="w-full h-full"
                     resizeMode="cover"
                 />
@@ -56,7 +43,7 @@ export function PropertyCard({ property, onPress }: PropertyCardProps) {
 
                 {/* Status Badge */}
                 <View className="absolute top-4 left-4 bg-background/90 px-3 py-1 rounded-full shadow-sm backdrop-blur-md">
-                    <Text className="text-xs font-bold text-foreground uppercase tracking-wider">{property.type}</Text>
+                    <Text className="text-xs font-bold text-foreground uppercase tracking-wider">{property.property_type}</Text>
                 </View>
 
                 {/* Favorite Button */}
@@ -70,9 +57,9 @@ export function PropertyCard({ property, onPress }: PropertyCardProps) {
                 {/* Price Tag (Floating) */}
                 <View className="absolute bottom-4 left-4 bg-primary/95 px-4 py-2 rounded-xl shadow-lg">
                     <Text className="text-primary-foreground font-bold text-lg">
-                        {formatPrice(property.price)}
+                        {formatPrice(property.price) + property?.currency?.symbol}
                         <Text className="text-primary-foreground/80 text-xs font-normal">
-                            {property.period ? `/${property.period}` : ''}
+                            {property.listing_type ? `/${property.listing_type}` : ''}
                         </Text>
                     </Text>
                 </View>
@@ -84,22 +71,15 @@ export function PropertyCard({ property, onPress }: PropertyCardProps) {
                 <View className="flex-row justify-between items-start">
                     <View className="flex-1 mr-2">
                         <Text className="text-xl font-bold text-foreground leading-tight" numberOfLines={1}>
-                            {property.title || property.location.split(',')[0]}
+                            {property.title}
                         </Text>
                         <View className="flex-row items-center gap-1 mt-1">
                             <MapPin color={isDarkMode ? "#fff" : "#000"} size={14} />
                             <Text className="text-muted-foreground text-sm flex-1" numberOfLines={1}>
-                                {property.location}
+                                {property.province + ', ' + property.city}
                             </Text>
                         </View>
                     </View>
-
-                    {property.rating && (
-                        <View className="flex-row items-center gap-1 bg-secondary/30 px-2 py-1 rounded-md">
-                            <Star size={12} fill="#eab308" stroke="#eab308" />
-                            <Text className="text-xs font-bold">{property.rating}</Text>
-                        </View>
-                    )}
                 </View>
 
                 {/* Divider/Spacing */}
@@ -107,8 +87,8 @@ export function PropertyCard({ property, onPress }: PropertyCardProps) {
 
                 {/* Specs */}
                 <View className="flex-row justify-between items-center px-1">
-                    <SpecComp icon={BedDouble} label={`${property.beds} Beds`} />
-                    <SpecComp icon={Bath} label={`${property.baths} Baths`} />
+                    <SpecComp icon={BedDouble} label={`${property.bedrooms} Beds`} />
+                    <SpecComp icon={Bath} label={`${property.bathrooms} Baths`} />
                     <SpecComp icon={Ruler} label={`${property.area} sqft`} />
                 </View>
             </View>

@@ -12,7 +12,7 @@ export type PhoneLoginFormData = z.infer<typeof phoneLoginSchema>;
 // Zod schema for complete profile validation
 export const completeProfileSchema = z.object({
   username: z.string().min(3, 'Username must be at least 3 characters'),
-  email: z.string().email('Invalid email format').optional().or(z.literal('')),
+  email: z.email('Invalid email format').optional().or(z.literal('')),
   country_id: z.number().positive('Country is required'),
   province_id: z.number().positive('Province is required'),
   city_id: z.number().positive('City is required'),
@@ -24,7 +24,7 @@ type User = {
   username: string;
   phone: string;
   email: string;
-  role: string;
+  role: 'user' | 'seller' |  'agent' | 'admin';
   is_verified: boolean;
   profile_completed: boolean;
   country: Country;
@@ -70,6 +70,7 @@ type Province = {
 type City = {
   id: number;
   name: string;
+  region_id: number;
 };
 
 export type {

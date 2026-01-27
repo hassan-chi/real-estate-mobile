@@ -3,10 +3,8 @@ import {
     BottomSheetFlatList,
     BottomSheetModal,
 } from '@gorhom/bottom-sheet';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import {
-    Keyboard,
-    Platform,
     Pressable,
     Text,
     TextInput,
@@ -17,8 +15,6 @@ import {
 import { ChevronDown, Check, Search } from 'lucide-react-native';
 import { cn } from '@/lib/utils';
 import { useUniwind } from 'uniwind';
-
-type Choice = string | { text: string; key: string | number; label?: string; value?: string | number };
 
 // Helper to normalize choice structure
 const normalizeChoice = (choice: any) => {
@@ -31,8 +27,8 @@ const normalizeChoice = (choice: any) => {
 };
 
 interface ModalDropDownProps {
-    data?: any[]; // Backward compatibility
-    choices?: any[]; // New prop name
+    data?: any[];
+    choices?: any[];
     placeholder?: string;
     label?: string;
     hint?: string;
@@ -40,11 +36,12 @@ interface ModalDropDownProps {
     warning?: string;
     required?: boolean;
     value?: string | number;
-    onSelect?: (value: any) => void; // Backward compatibility
-    onChange?: (value: string) => void; // New prop name
+    onSelect?: (value: any) => void;
+    onChange?: (value: string) => void;
     borderOptional?: string;
     addAllOption?: boolean;
     showRequired?: boolean;
+    disabled?: boolean;
 }
 
 export function BottomSheetSelect(props: ModalDropDownProps) {
@@ -126,8 +123,9 @@ export function BottomSheetSelect(props: ModalDropDownProps) {
                 )}
                 <TouchableOpacity
                     onPress={() => bottomSheetRef.current?.present()}
+                    disabled={props.disabled}
                     className={cn(
-                        "flex-row items-center justify-between rounded-md border px-3 py-2.5",
+                        "flex-row items-center justify-between rounded-md border px-3 py-2.5 disabled:opacity-50",
                         props.error
                             ? 'border-destructive bg-destructive/5'
                             : 'border-input bg-background',
@@ -182,7 +180,7 @@ export function BottomSheetSelect(props: ModalDropDownProps) {
             >
                 {/* Header */}
                 <View className="border-b border-border px-5 py-4">
-                    <Text className="text-center font-semibold text-lg">
+                    <Text className="text-center font-semibold text-lg text-foreground">
                         {props.placeholder || props.label || 'Select Option'}
                     </Text>
                 </View>
@@ -254,7 +252,7 @@ export function BottomSheetSelect(props: ModalDropDownProps) {
                                 >
                                     {text}
                                 </Text>
-                                {isSelected && <Check size={18} className="text-primary" />}
+                                {isSelected && <Check size={18} color={isDarkMode ? '#fff' : '#000'} className="text-primary" />}
                             </Pressable>
                         );
                     }}

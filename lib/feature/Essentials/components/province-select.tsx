@@ -9,6 +9,7 @@ type ProvinceSelectProps = {
     placeholder?: string;
     label?: string;
     required?: boolean;
+    showRequired?: boolean;
 };
 
 export function ProvinceSelect({
@@ -17,6 +18,7 @@ export function ProvinceSelect({
     placeholder = 'Select a province',
     label = 'Province',
     required = false,
+    showRequired = false,
 }: ProvinceSelectProps) {
     const { data: essentials } = useEssentials();
 
@@ -33,6 +35,7 @@ export function ProvinceSelect({
                 onSelect={(val) => onValueChange?.(Number(val))}
                 data={options}
                 required={required}
+                showRequired={showRequired}
             />
         </View>
     );

@@ -265,7 +265,7 @@ export default function Profile() {
                   {/* Add New Property - Primary CTA */}
                   <Button
                     className="h-auto py-4 px-5 rounded-2xl bg-primary flex-row items-center justify-between"
-                    onPress={() => Alert.alert('Coming Soon', 'Property listing feature will be implemented soon!')}
+                    onPress={() => router.push('/property/create')}
                   >
                     <View className="flex-row items-center gap-3">
                       <View className="w-11 h-11 rounded-xl bg-white/20 items-center justify-center">
