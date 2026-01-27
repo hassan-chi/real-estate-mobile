@@ -10,16 +10,16 @@ import { Button } from '@/components/ui/button';
 import { X, Filter } from 'lucide-react-native';
 import { useUniwind } from 'uniwind';
 import { cn } from '@/lib/utils';
-import { ProvinceSelect, CitySelect } from '@/lib/feature/Essentials/components';
+import { ProvinceSelect, CitySelect, AmenitySelector } from '@/lib/feature/Essentials/components';
 
 export type SearchFilters = {
     province_id?: number;
     city_id?: number;
-    type?: 'rent' | 'sale';
+    listing_type?: 'rent' | 'sale';
     min_price?: string;
     max_price?: string;
     bedrooms?: number; // 0 for Any
-    amenities?: string[];
+    amenities?: number[];
 };
 
 type SearchFilterSheetProps = {
@@ -29,7 +29,6 @@ type SearchFilterSheetProps = {
 };
 
 const BEDROOM_OPTIONS = [0, 1, 2, 3, 4];
-const AMENITIES_OPTIONS = ['Parking', 'Wifi', 'Pool', 'Gym', 'Balcony', 'Garden'];
 
 export function SearchFilterSheet({ onApply, initialFilters, trigger }: SearchFilterSheetProps) {
     const bottomSheetModalRef = useRef<BottomSheetModal>(null);
@@ -37,14 +36,16 @@ export function SearchFilterSheet({ onApply, initialFilters, trigger }: SearchFi
     const { theme } = useUniwind();
     const isDarkMode = theme === 'dark';
 
-    const [filters, setFilters] = useState<SearchFilters>(initialFilters || { type: 'rent', bedrooms: 0 });
+    const [filters, setFilters] = useState<SearchFilters>(initialFilters || {});
 
     const handlePresentModalPress = useCallback(() => {
         bottomSheetModalRef.current?.present();
     }, []);
 
     const handleReset = useCallback(() => {
-        setFilters({ type: 'rent', bedrooms: 0 });
+        onApply({});
+        setFilters({});
+        bottomSheetModalRef.current?.dismiss();
     }, []);
 
     const handleApply = useCallback(() => {
@@ -56,15 +57,6 @@ export function SearchFilterSheet({ onApply, initialFilters, trigger }: SearchFi
         setFilters((prev) => ({ ...prev, [key]: value }));
     };
 
-    const toggleAmenity = (amenity: string) => {
-        setFilters((prev) => {
-            const current = prev.amenities || [];
-            const newAmenities = current.includes(amenity)
-                ? current.filter((a) => a !== amenity)
-                : [...current, amenity];
-            return { ...prev, amenities: newAmenities };
-        });
-    };
 
     const renderBackdrop = useCallback(
         (props: any) => (
@@ -111,12 +103,12 @@ export function SearchFilterSheet({ onApply, initialFilters, trigger }: SearchFi
                         <View className="gap-3">
                             <Text className="text-base font-medium">Type</Text>
                             <View className="flex-row gap-3">
-                                {['rent', 'sale'].map((type) => {
-                                    const isSelected = filters.type === type;
+                                {(['rent', 'sale'] as const).map((type) => {
+                                    const isSelected = filters.listing_type === type;
                                     return (
                                         <TouchableOpacity
                                             key={type}
-                                            onPress={() => updateFilter('type', type)}
+                                            onPress={() => updateFilter('listing_type', type)}
                                             className={cn(
                                                 "flex-1 py-3 items-center rounded-lg border",
                                                 isSelected
@@ -143,6 +135,9 @@ export function SearchFilterSheet({ onApply, initialFilters, trigger }: SearchFi
                             <CitySelect
                                 value={filters.city_id}
                                 onValueChange={(val) => updateFilter('city_id', val)}
+                                regionId={filters.province_id}
+                                disabled={!filters.province_id}
+
                             />
                         </View>
 
@@ -207,30 +202,12 @@ export function SearchFilterSheet({ onApply, initialFilters, trigger }: SearchFi
                             </ScrollView>
                         </View>
 
-                        {/* Amenities */}
+                        {/* Amenities - TODO: Fetch from API and implement with IDs */}
                         <View className="gap-3">
-                            <Text className="text-base font-medium">Amenities</Text>
-                            <View className="flex-row flex-wrap gap-2">
-                                {AMENITIES_OPTIONS.map((amenity) => {
-                                    const isSelected = filters.amenities?.includes(amenity);
-                                    return (
-                                        <TouchableOpacity
-                                            key={amenity}
-                                            onPress={() => toggleAmenity(amenity)}
-                                            className={cn(
-                                                "px-4 py-2 rounded-full border",
-                                                isSelected
-                                                    ? "bg-primary/10 border-primary"
-                                                    : "bg-card border-border"
-                                            )}
-                                        >
-                                            <Text className={cn("text-sm", isSelected ? "text-primary font-medium" : "text-foreground")}>
-                                                {amenity}
-                                            </Text>
-                                        </TouchableOpacity>
-                                    )
-                                })}
-                            </View>
+                            <AmenitySelector
+                                value={filters.amenities}
+                                onValueChange={(val) => updateFilter('amenities', val)}
+                            />
                         </View>
 
                     </BottomSheetScrollView>

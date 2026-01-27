@@ -3,7 +3,6 @@ import { Stack } from 'expo-router';
 import { Text } from '@/components/ui/text';
 import { SafeAreaView } from '@/components/ui/safe-area-view';
 import { AdsCarousel, Ad } from '@/components/ads-carousel';
-import { PropertyCard, Property } from '@/components/property-card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Bell } from 'lucide-react-native';
 import { useTheme } from '@react-navigation/native';
@@ -33,52 +32,6 @@ const ADS_DATA: Ad[] = [
   },
 ];
 
-const PROPERTIES_DATA: Property[] = [
-  {
-    id: '1',
-    image:
-      'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80',
-    price: 450000,
-    type: 'House',
-    location: '123 Palm Ave, Beverly Hills',
-    beds: 4,
-    baths: 3,
-    area: 2500,
-  },
-  {
-    id: '2',
-    image:
-      'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80',
-    price: 2800,
-    type: 'Apartment',
-    location: '456 Market St, Downtown',
-    beds: 2,
-    baths: 2,
-    area: 1100,
-  },
-  {
-    id: '3',
-    image:
-      'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80',
-    price: 3200000,
-    type: 'House',
-    location: '789 Ocean Dr, Malibu',
-    beds: 5,
-    baths: 4.5,
-    area: 4200,
-  },
-  {
-    id: '4',
-    image:
-      'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80',
-    price: 1800,
-    type: 'Apartment',
-    location: '101 Pine St, Suburbia',
-    beds: 1,
-    baths: 1,
-    area: 750,
-  },
-];
 
 export default function Home() {
   const { user, isAuthenticated } = useAuth();
@@ -121,11 +74,11 @@ export default function Home() {
             <Text className="text-primary text-sm font-medium">See All</Text>
           </View>
 
-          <View className="gap-4">
+          {/* <View className="gap-4">
             {PROPERTIES_DATA.map((property) => (
               <PropertyCard key={property.id} property={property} />
             ))}
-          </View>
+          </View> */}
         </View>
       </ScrollView>
     </SafeAreaView>
