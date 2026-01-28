@@ -14,12 +14,12 @@ export function GuestProfileView() {
 
     return (
         <SafeAreaView className="flex-1 bg-background" edges={{ top: "additive" }}>
-          <ScrollView contentContainerClassName={"flex-1 px-6 justify-center"}>
+            <ScrollView contentContainerClassName={"flex-1 px-6 justify-center"}>
 
                 {/* Header Section */}
                 <View className="items-center mb-10 mt-10">
                     <View className="w-24 h-24 bg-primary/10 rounded-full items-center justify-center mb-6">
-                        <Shield size={48} className="text-primary" />
+                        <Shield size={48} className="text-primary" color={isDarkMode ? "#fff" : "#000"} />
                     </View>
                     <Text className="text-3xl font-bold text-center mb-2">Welcome to Real Estate</Text>
                     <Text className="text-center text-muted-foreground text-base px-4">
@@ -55,7 +55,7 @@ export function GuestProfileView() {
                         <Text className="text-lg font-semibold">Sign In</Text>
                     </Button>
                 </View>
-          </ScrollView>
+            </ScrollView>
         </SafeAreaView>
     );
 }
@@ -70,7 +70,7 @@ function BenefitItem({ icon: Icon, title, description }: { icon: any, title: str
                 "w-12 h-12 rounded-xl items-center justify-center",
                 isDarkMode ? "bg-muted/20" : "bg-muted/20"
             )}>
-                <Icon size={24} className="text-foreground" />
+                <Icon size={24} color={isDarkMode ? "#fff" : "#000"} />
             </View>
             <View className="flex-1">
                 <Text className="font-semibold text-lg">{title}</Text>

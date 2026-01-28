@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { View, ScrollView, KeyboardAvoidingView, Platform, TextInput } from 'react-native';
+import { View, ScrollView, KeyboardAvoidingView, Platform, TextInput, Switch } from 'react-native';
 import { Controller, UseFormReturn } from 'react-hook-form';
 import { Text } from '@/components/ui/text';
 import { AmenitySelector } from '@/lib/feature/Essentials/components';
@@ -87,6 +87,64 @@ export function DetailsStep({ form }: DetailsStepProps) {
                         )}
                     </View>
 
+                    {/* Restrooms */}
+                    <View className="gap-2">
+                        <Text className="text-sm font-medium">Restrooms</Text>
+                        <Controller
+                            control={control}
+                            name="restrooms"
+                            render={({ field: { onChange, onBlur, value } }) => (
+                                <TextInput
+                                    placeholder="Number of restrooms"
+                                    onBlur={onBlur}
+                                    onChangeText={(text) => {
+                                        const numValue = parseInt(text) || 0;
+                                        onChange(numValue);
+                                    }}
+                                    value={value !== undefined ? String(value) : ''}
+                                    keyboardType="numeric"
+                                    className={cn(
+                                        inputClassName,
+                                        errors.restrooms && "border-destructive"
+                                    )}
+                                    placeholderTextColor={isDarkMode ? "#525252" : "#9ca3af"}
+                                />
+                            )}
+                        />
+                        {errors.restrooms && (
+                            <Text className="text-destructive text-sm">{errors.restrooms.message}</Text>
+                        )}
+                    </View>
+
+                    {/* Balconies */}
+                    <View className="gap-2">
+                        <Text className="text-sm font-medium">Balconies</Text>
+                        <Controller
+                            control={control}
+                            name="balconies"
+                            render={({ field: { onChange, onBlur, value } }) => (
+                                <TextInput
+                                    placeholder="Number of balconies"
+                                    onBlur={onBlur}
+                                    onChangeText={(text) => {
+                                        const numValue = parseInt(text) || 0;
+                                        onChange(numValue);
+                                    }}
+                                    value={value !== undefined ? String(value) : ''}
+                                    keyboardType="numeric"
+                                    className={cn(
+                                        inputClassName,
+                                        errors.balconies && "border-destructive"
+                                    )}
+                                    placeholderTextColor={isDarkMode ? "#525252" : "#9ca3af"}
+                                />
+                            )}
+                        />
+                        {errors.balconies && (
+                            <Text className="text-destructive text-sm">{errors.balconies.message}</Text>
+                        )}
+                    </View>
+
                     {/* Area */}
                     <View className="gap-2">
                         <Text className="text-sm font-medium">Area (sqm) *</Text>
@@ -116,6 +174,23 @@ export function DetailsStep({ form }: DetailsStepProps) {
                         )}
                     </View>
 
+                    {/* Furnished */}
+                    <View className="flex-row items-center justify-between py-2">
+                        <Text className="text-sm font-medium">Furnished</Text>
+                        <Controller
+                            control={control}
+                            name="furnished"
+                            render={({ field: { onChange, value } }) => (
+                                <Switch
+                                    value={value || false}
+                                    onValueChange={onChange}
+                                    trackColor={{ false: isDarkMode ? '#404040' : '#e5e7eb', true: '#22c55e' }}
+                                    thumbColor={value ? '#fff' : '#fff'}
+                                />
+                            )}
+                        />
+                    </View>
+
                     {/* Amenities */}
                     <View>
                         <Controller
@@ -134,3 +209,4 @@ export function DetailsStep({ form }: DetailsStepProps) {
         </KeyboardAvoidingView>
     );
 }
+

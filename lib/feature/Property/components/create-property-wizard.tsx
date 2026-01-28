@@ -58,6 +58,9 @@ export function CreatePropertyWizard() {
             bedrooms: 0,
             bathrooms: 0,
             area: 0,
+            restrooms: 0,
+            balconies: 0,
+            furnished: false,
             amenity_ids: [],
             latitude: 0,
             longitude: 0,
@@ -103,10 +106,27 @@ export function CreatePropertyWizard() {
     };
 
     const handleSubmit = async () => {
-        const isValid = await validateCurrentStep();
-        if (!isValid) return;
+        // First validate current step
+        const isCurrentStepValid = await validateCurrentStep();
+        if (!isCurrentStepValid) return;
 
+        // Then validate entire form
         const values = form.getValues();
+
+        try {
+            await createPropertySchema.parseAsync(values);
+        } catch (error: any) {
+            // Show first validation error
+            const firstError = error?.errors?.[0]?.message || 'Please fill in all required fields';
+            Toast.error(firstError);
+            return;
+        }
+
+        // Extra safety check for required fields
+        if (!values.currency_id || values.currency_id <= 0) {
+            Toast.error('Please select a currency');
+            return;
+        }
 
         createProperty.mutate(values, {
             onSuccess: () => {

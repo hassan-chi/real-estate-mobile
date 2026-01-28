@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { CountrySelect, ProvinceSelect, CitySelect } from '@/lib/feature/Essentials/components';
 import useAuth from '@/lib/feature/User/store/useAuth';
+import { UserService } from '@/lib/feature/User/api';
 
 export function CompleteProfileForm() {
     const router = useRouter();
@@ -47,10 +48,31 @@ export function CompleteProfileForm() {
             {
                 onSuccess: async () => {
                     Toast.success('Profile completed successfully!');
-                    // Await the refetch to ensure we have fresh data before redirecting
-                    await queryClient?.invalidateQueries({ queryKey: ['user'] });
-                    await queryClient?.refetchQueries({ queryKey: ['user'] });
-                    router.replace('/');
+
+                    if (queryClient) {
+                        try {
+                            // 1. Invalidate - mark as stale
+                            await queryClient.invalidateQueries({ queryKey: ['user'] });
+
+                            // 2. Force refetch and wait for result
+                            const updatedUser = await queryClient.fetchQuery({
+                                queryKey: ['user'],
+                                queryFn: UserService.me,
+                                staleTime: 0
+                            });
+
+                            // 3. Only redirect if we have the updated user
+                            if (updatedUser) {
+                                router.replace('/(app)/(tabs)');
+                            }
+                        } catch (error) {
+                            console.error('Error refreshing user data:', error);
+                            // Fallback redirect if something fails
+                            router.replace('/');
+                        }
+                    } else {
+                        router.replace('/');
+                    }
                 },
                 onError: (error) => {
                     Toast.error(error.data?.message || 'Failed to complete profile');
@@ -58,7 +80,6 @@ export function CompleteProfileForm() {
             }
         );
     };
-    // Removed redundant useEffect to avoid double logic
 
     return (
         <KeyboardAvoidingView
@@ -141,6 +162,8 @@ export function CompleteProfileForm() {
                             value={selectedCity}
                             onValueChange={(value) => setValue('city_id', value, { shouldValidate: true })}
                             required={true}
+                            disabled={!selectedProvince}
+                            regionId={selectedProvince}
                         />
                         {errors.city_id && (
                             <Text className="text-destructive mt-1 text-sm">{errors.city_id.message}</Text>

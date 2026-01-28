@@ -143,7 +143,7 @@ export default function PropertyDetailsScreen() {
                         <View className="flex-row items-center gap-1.5">
                             <MapPin size={16} color={isDarkMode ? "#fff" : "#000"} />
                             <Text className="text-muted-foreground">
-                                Province {property.province_id}, City {property.city_id}
+                                {property.province}, {property.city}
                             </Text>
                         </View>
                     </View>
@@ -236,7 +236,7 @@ export default function PropertyDetailsScreen() {
                         visible={isViewerVisible}
                         onRequestClose={() => setIsViewerVisible(false)}
                         HeaderComponent={() => (
-                            <View className={`${Platform.OS === 'android' && 'mt-10 mx-5'}`}>
+                            <View className={`${Platform.OS === 'android' && 'mt-10 mx-5  self-start'}`}>
                                 <TouchableOpacity
                                     onPress={() => setIsViewerVisible(false)}
                                     className="bg-black/50 p-2 rounded-full"

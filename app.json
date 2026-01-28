@@ -47,10 +47,11 @@
             "usesCleartextTraffic": true
           },
           "ios": {
-            "flipper": true
+            "useFrameworks": "static"
           }
         }
       ],
+      "@maplibre/maplibre-react-native",
       [
         "react-native-edge-to-edge",
         {
