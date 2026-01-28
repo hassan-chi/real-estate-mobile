@@ -63,7 +63,7 @@ export function CompleteProfileForm() {
 
                             // 3. Only redirect if we have the updated user
                             if (updatedUser) {
-                                router.replace('/(app)/(tabs)');
+                                router.replace('/');
                             }
                         } catch (error) {
                             console.error('Error refreshing user data:', error);
