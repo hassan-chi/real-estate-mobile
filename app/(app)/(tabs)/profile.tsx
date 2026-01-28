@@ -1,4 +1,4 @@
-import { View, ScrollView, Alert } from 'react-native';
+import { View, ScrollView, Alert, RefreshControl } from 'react-native';
 import { Stack, router } from 'expo-router';
 import { Text } from '@/components/ui/text';
 import { Button } from '@/components/ui/button';
@@ -26,7 +26,7 @@ import {
 import { useTheme } from '@react-navigation/native';
 import { ThemeToggle } from '@/components/ui/theme-toggle';
 import useAuth from '@/lib/feature/User/store/useAuth';
-import { useRef, useState } from 'react';
+import { useRef, useState, useCallback } from 'react';
 import { LogoutSheet, LogoutSheetRef } from '@/components/logout-sheet';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axiosInstance from '@/lib/core/api/client';
@@ -37,14 +37,27 @@ import type { SellerSubscription } from '@/lib/feature/User/types/seller';
 
 
 export default function Profile() {
-  const { logout, isAuthenticated } = useAuth();
+  const { logout, isAuthenticated, user, queryClient } = useAuth();
   const { colors } = useTheme();
   const { theme } = useUniwind();
   const isDarkMode = theme === 'dark';
   const logoutSheetRef = useRef<LogoutSheetRef>(null);
+  const [refreshing, setRefreshing] = useState(false);
 
-  // TODO: This should come from user profile/API
-  const [isSeller, setIsSeller] = useState(true); // Set to true to see seller UI
+  // Check if user has seller role
+  const isSeller = user?.role === 'seller';
+
+  const onRefresh = useCallback(async () => {
+    setRefreshing(true);
+    try {
+      await queryClient?.invalidateQueries({ queryKey: ['user'] });
+      await queryClient?.refetchQueries({ queryKey: ['user'] });
+    } catch (error) {
+      console.error('Error refreshing profile:', error);
+    } finally {
+      setRefreshing(false);
+    }
+  }, [queryClient]);
 
   // Mock subscription data - TODO: Replace with API data
   const subscription: SellerSubscription = {
@@ -120,7 +133,13 @@ export default function Profile() {
   return (
     <SafeAreaView className="flex-1 bg-background">
       <Stack.Screen options={{ headerShown: false }} />
-      <ScrollView className="flex-1" contentContainerClassName="pb-24">
+      <ScrollView
+        className="flex-1"
+        contentContainerClassName="pb-24"
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+        }
+      >
 
         <ProfileHeader />
 
@@ -146,7 +165,7 @@ export default function Profile() {
                         <View className="flex-row items-center gap-2">
                           <Text className="font-bold text-xl">Seller Pro</Text>
                           <View className="bg-primary px-2 py-0.5 rounded-full">
-                            <Text className="text-[10px] font-bold text-white">VERIFIED</Text>
+                            <Text className="text-[10px] font-bold text-background">VERIFIED</Text>
                           </View>
                         </View>
                         <Text className="text-muted-foreground text-sm">Premium seller since 2024</Text>
@@ -276,7 +295,7 @@ export default function Profile() {
                         <Text className="text-xs">Add your property to marketplace</Text>
                       </View>
                     </View>
-                    <ChevronRight size={20} color="#fff" />
+                    <ChevronRight size={20} color={isDarkMode ? '#000' : '#fff'} />
                   </Button>
 
                   {/* Secondary Actions Row */}
@@ -284,7 +303,7 @@ export default function Profile() {
                     <Button
                       variant="outline"
                       className="flex-1 h-auto py-4 rounded-2xl border-border"
-                      onPress={() => Alert.alert('Coming Soon', 'My properties feature will be implemented soon!')}
+                      onPress={() => router.push('/property/my-properties')}
                     >
                       <View className="items-center gap-2">
                         <View className={`w-10 h-10 rounded-xl ${isDarkMode ? 'bg-blue-500/20' : 'bg-blue-500/10'} items-center justify-center`}>

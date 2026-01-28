@@ -149,7 +149,7 @@ export function AmenitySelector({
                                                 : "bg-card border-border"
                                         )}
                                     >
-                                        {isSelected && <Check size={14} className="text-primary" />}
+                                        {isSelected && <Check size={14} color={isDarkMode ? '#a3a3a3' : '#6b7280'} />}
                                         <Text
                                             className={cn(
                                                 "text-sm",
@@ -159,12 +159,16 @@ export function AmenitySelector({
                                             {amenity.name}
                                         </Text>
 
-                                        <Image
-                                            source={{ uri: MEDIA_URL + amenity.icon }}
-                                            className="w-5 h-5"
-                                            resizeMode="contain"
+                                        {
+                                            amenity.icon && (
+                                                <Image
+                                                    source={{ uri: MEDIA_URL + amenity.icon }}
+                                                    className="w-5 h-5"
+                                                    resizeMode="contain"
 
-                                        />
+                                                />
+                                            )
+                                        }
                                     </TouchableOpacity>
                                 );
                             })}

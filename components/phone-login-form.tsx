@@ -18,7 +18,7 @@ import { useTheme } from '@react-navigation/native';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useForm, Controller } from 'react-hook-form';
-import { View, Platform } from 'react-native';
+import { View, Platform, KeyboardAvoidingView } from 'react-native';
 import { PhoneInput, CountryCode, isValidNumber } from 'react-native-phone-entry';
 
 // Theme for PhoneInput styling (dark mode support)
@@ -100,97 +100,99 @@ export function PhoneLoginForm() {
     })
 
     return (
-        <View className="gap-6">
-            <Card className="border-border/0 sm:border-border shadow-none sm:shadow-sm sm:shadow-black/5">
-                <CardHeader>
-                    <CardTitle className="text-center text-xl sm:text-left">
-                        Sign in to your account
-                    </CardTitle>
-                    <CardDescription className="text-center sm:text-left">
-                        Enter your phone number to continue
-                    </CardDescription>
-                </CardHeader>
-                <CardContent className="gap-6">
-                    <View className="gap-6">
-                        <View className="gap-1.5">
-                            <Text className="text-sm font-medium">Phone Number</Text>
-                            <Controller
-                                control={control}
-                                name="phoneNumber"
-                                render={({ field: { onChange, value } }) => (
-                                    <PhoneInput
-                                        defaultValues={{
-                                            countryCode: 'IQ',
-                                            callingCode: '+964',
-                                            phoneNumber: value || '+964',
-                                        }}
-                                        disabled={loginMutation.isPending}
-                                        theme={phoneInputTheme}
-                                        maskInputProps={{
-                                            cursorColor: getCursorColor(dark),
-                                            selectionColor: getCursorColor(dark),
-                                        }}
-                                        // Restrict to GB and IQ only
-                                        countryPickerProps={{
-                                            countryCodes: ['GB', 'IQ'],
-                                            withCloseButton: true,
-                                            // @ts-ignore - closeButtonStyle exists in library but types might be mismatched
-                                            closeButtonStyle: {
-                                                marginTop: Platform.OS === 'android' ? 50 : 0,
-                                                marginLeft: 16,
-                                            },
-
-
-                                            // @ts-ignore - flatListProps requires data/renderItem but library handles it
-                                            flatListProps: {
-                                                contentContainerStyle: {
-                                                    paddingTop: Platform.OS === 'android' ? 20 : 0,
-                                                }
-                                            },
-                                            filterProps: {
-                                                style: {
+        <KeyboardAvoidingView className="flex-1 justify-center">
+            <View className="gap-6">
+                <Card className="border-border/0 sm:border-border shadow-none sm:shadow-sm sm:shadow-black/5">
+                    <CardHeader>
+                        <CardTitle className="text-center text-xl sm:text-left">
+                            Sign in to your account
+                        </CardTitle>
+                        <CardDescription className="text-center sm:text-left">
+                            Enter your phone number to continue
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent className="gap-6">
+                        <View className="gap-6">
+                            <View className="gap-1.5">
+                                <Text className="text-sm font-medium">Phone Number</Text>
+                                <Controller
+                                    control={control}
+                                    name="phoneNumber"
+                                    render={({ field: { onChange, value } }) => (
+                                        <PhoneInput
+                                            defaultValues={{
+                                                countryCode: 'IQ',
+                                                callingCode: '+964',
+                                                phoneNumber: value || '+964',
+                                            }}
+                                            disabled={loginMutation.isPending}
+                                            theme={phoneInputTheme}
+                                            maskInputProps={{
+                                                cursorColor: getCursorColor(dark),
+                                                selectionColor: getCursorColor(dark),
+                                            }}
+                                            // Restrict to GB and IQ only
+                                            countryPickerProps={{
+                                                countryCodes: ['GB', 'IQ'],
+                                                withCloseButton: true,
+                                                // @ts-ignore - closeButtonStyle exists in library but types might be mismatched
+                                                closeButtonStyle: {
                                                     marginTop: Platform.OS === 'android' ? 50 : 0,
-                                                    height: 50,
+                                                    marginLeft: 16,
                                                 },
-                                                placeholder: "Search country..."
-                                            },
-                                            modalProps: {
-                                                statusBarTranslucent: true,
-                                                animationType: 'slide',
-                                            }
-                                        }}
-                                        onChangeText={(text) => {
-                                            onChange(text);
-                                            console.log(
-                                                'Phone number:',
-                                                text,
-                                                'isValidNumber:',
-                                                isValidNumber(text, countryCode)
-                                            );
-                                        }}
-                                        onChangeCountry={(country) => {
-                                            console.log('Country:', country);
-                                            setCountryCode(country.cca2);
-                                        }}
-                                    />
+
+
+                                                // @ts-ignore - flatListProps requires data/renderItem but library handles it
+                                                flatListProps: {
+                                                    contentContainerStyle: {
+                                                        paddingTop: Platform.OS === 'android' ? 20 : 0,
+                                                    }
+                                                },
+                                                filterProps: {
+                                                    style: {
+                                                        marginTop: Platform.OS === 'android' ? 50 : 0,
+                                                        height: 50,
+                                                    },
+                                                    placeholder: "Search country..."
+                                                },
+                                                modalProps: {
+                                                    statusBarTranslucent: true,
+                                                    animationType: 'slide',
+                                                }
+                                            }}
+                                            onChangeText={(text) => {
+                                                onChange(text);
+                                                console.log(
+                                                    'Phone number:',
+                                                    text,
+                                                    'isValidNumber:',
+                                                    isValidNumber(text, countryCode)
+                                                );
+                                            }}
+                                            onChangeCountry={(country) => {
+                                                console.log('Country:', country);
+                                                setCountryCode(country.cca2);
+                                            }}
+                                        />
+                                    )}
+                                />
+                                {errors.phoneNumber && (
+                                    <Text className="text-destructive text-sm">
+                                        {errors.phoneNumber.message}
+                                    </Text>
                                 )}
-                            />
-                            {errors.phoneNumber && (
-                                <Text className="text-destructive text-sm">
-                                    {errors.phoneNumber.message}
-                                </Text>
-                            )}
+                            </View>
+                            <Button
+                                className="w-full"
+                                onPress={handleSubmit(onSubmit)}
+                                disabled={isSubmitting || loginMutation.isPending}
+                            >
+                                <Text>Continue</Text>
+                            </Button>
                         </View>
-                        <Button
-                            className="w-full"
-                            onPress={handleSubmit(onSubmit)}
-                            disabled={isSubmitting || loginMutation.isPending}
-                        >
-                            <Text>Continue</Text>
-                        </Button>
-                    </View>
-                </CardContent>
-            </Card>
-        </View>
+                    </CardContent>
+                </Card>
+            </View>
+        </KeyboardAvoidingView>
     );
 }

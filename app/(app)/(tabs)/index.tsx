@@ -1,5 +1,5 @@
 import { View, ScrollView } from 'react-native';
-import { Stack } from 'expo-router';
+import { router, Stack } from 'expo-router';
 import { Text } from '@/components/ui/text';
 import { SafeAreaView } from '@/components/ui/safe-area-view';
 import { AdsCarousel, Ad } from '@/components/ads-carousel';
@@ -7,6 +7,8 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Bell } from 'lucide-react-native';
 import { useTheme } from '@react-navigation/native';
 import useAuth from '@/lib/feature/User/store/useAuth';
+import { useRecentProperties } from '@/lib/feature/Property/hooks/use-recent-properties';
+import { PropertyCard } from '@/components/property-card';
 
 const ADS_DATA: Ad[] = [
   {
@@ -36,6 +38,7 @@ const ADS_DATA: Ad[] = [
 export default function Home() {
   const { user, isAuthenticated } = useAuth();
   const { colors } = useTheme();
+  const { data: properties, isLoading } = useRecentProperties();
 
   return (
     <SafeAreaView className="bg-background flex-1">
@@ -67,18 +70,26 @@ export default function Home() {
           <AdsCarousel data={ADS_DATA} />
         </View>
 
-        {/* Featured Properties Section */}
+        {/* Recent Properties Section */}
         <View className="mb-4 px-4">
           <View className="mb-4 flex-row items-center justify-between">
-            <Text className="text-xl font-bold">Featured Properties</Text>
-            <Text className="text-primary text-sm font-medium">See All</Text>
+            <Text className="text-xl font-bold">Recent Properties</Text>
+            {/*<Text className="text-primary text-sm font-medium">See All</Text>*/}
           </View>
 
-          {/* <View className="gap-4">
-            {PROPERTIES_DATA.map((property) => (
-              <PropertyCard key={property.id} property={property} />
-            ))}
-          </View> */}
+          <View className="gap-4">
+            {isLoading ? (
+              <View className="gap-4">
+                {[1, 2, 3].map((i) => (
+                  <View key={i} className="h-72 w-full bg-muted/20 animate-pulse rounded-2xl" />
+                ))}
+              </View>
+            ) : (
+              properties?.map((property) => (
+                <PropertyCard key={property.id} property={property} onPress={() => router.push(`/property/${property.id}`)} />
+              ))
+            )}
+          </View>
         </View>
       </ScrollView>
     </SafeAreaView>

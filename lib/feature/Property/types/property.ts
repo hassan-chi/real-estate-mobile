@@ -8,6 +8,7 @@ import type { ImagePickerAsset } from 'expo-image-picker';
 export type Currency = {
     id: number;
     name: string;
+    code: string;
     symbol: string;
 };
 
@@ -28,12 +29,6 @@ export type PropertyImage = {
     order: number;
 };
 
-export type PropertyCurrency = {
-    code: string;
-    name: string;
-    symbol: string;
-};
-
 export type PropertyListItem = {
     id: number;
     title: string;
@@ -41,14 +36,19 @@ export type PropertyListItem = {
     property_type: 'apartment' | 'house' | 'villa' | 'land' | 'commercial';
     listing_type: 'sale' | 'rent';
     price: number;
-    currency: PropertyCurrency;
-    province: number;
-    city: number;
+    currency: Currency;
+    province: string;
+    province_id: number;
+    city: string;
+    city_id: number;
     latitude: number;
     longitude: number;
     bedrooms: number;
     bathrooms: number;
     area: number;
+    restrooms: number;
+    balconies: number;
+    furnished: boolean;
     amenities: Amenity[];
     images: PropertyImage[];
 };
@@ -106,6 +106,26 @@ export type CreatePropertyPayload = {
     images: ImagePickerAsset[];
 };
 
+export type UpdatePropertyPayload = {
+    title: string;
+    description: string;
+    property_type: string;
+    listing_type: string;
+    price: number;
+    currency_id: number;
+    province_id: number;
+    city_id: number;
+    longitude: number;
+    latitude: number;
+    bedrooms: number;
+    bathrooms: number;
+    restrooms: number;
+    balconies: number;
+    furnished: boolean;
+    area: number;
+    amenity_ids: number[];
+};
+
 // ==========================================
 // Form State
 // ==========================================
@@ -124,6 +144,9 @@ export type PropertyFormData = {
     bedrooms: number;
     bathrooms: number;
     area: number;
+    restrooms: number;
+    balconies: number;
+    furnished?: boolean;
     amenity_ids: number[];
     images: ImagePickerAsset[];
 };
@@ -157,6 +180,9 @@ export const detailsSchema = z.object({
     bedrooms: z.number().min(0, 'Bedrooms must be 0 or more'),
     bathrooms: z.number().min(0, 'Bathrooms must be 0 or more'),
     area: z.number().positive('Area must be greater than 0'),
+    restrooms: z.number().min(0, 'Restrooms must be 0 or more'),
+    balconies: z.number().min(0, 'Balconies must be 0 or more'),
+    furnished: z.boolean().optional().default(false),
     amenity_ids: z.array(z.number()),
 });
 

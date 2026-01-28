@@ -70,14 +70,12 @@ export function LocationStep({ form }: LocationStepProps) {
                         control={control}
                         name="city_id"
                         render={({ field: { onChange, value } }) => (
-                            <BottomSheetSelect
-                                label="City"
-                                placeholder={selectedProvinceId ? "Select a city" : "Select province first"}
-                                value={value || undefined}
-                                onSelect={(val) => onChange(Number(val))}
-                                data={filteredCities}
+                            <CitySelect
+                                value={value}
+                                onValueChange={(val) => {
+                                    onChange(val);
+                                }}
                                 required
-                                error={errors.city_id?.message}
                             />
                         )}
                     />

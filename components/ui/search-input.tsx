@@ -53,7 +53,7 @@ export function SearchInput({
                 onChangeText={setInputValue}
                 placeholder={placeholder}
                 placeholderTextColor={isDarkMode ? '#525252' : '#9ca3af'}
-                className="flex-1 text-foreground text-base"
+                className={"flex-1 text-foreground text-base"}
                 autoFocus={autoFocus}
                 returnKeyType="search"
             />
