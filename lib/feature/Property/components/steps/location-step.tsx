@@ -5,7 +5,6 @@ import { ProvinceSelect, CitySelect } from '@/lib/feature/Essentials/components'
 import { useEssentials } from '@/lib/feature/Essentials/hooks/use-essentials';
 import { Text } from '@/components/ui/text';
 import type { PropertyFormData } from '@/lib/feature/Property/types/property';
-import { BottomSheetSelect } from '@/components/ui/bottom-sheet-select';
 
 interface LocationStepProps {
     form: UseFormReturn<PropertyFormData>;
@@ -13,29 +12,6 @@ interface LocationStepProps {
 
 export function LocationStep({ form }: LocationStepProps) {
     const { control, formState: { errors }, watch, setValue } = form;
-    const { data: essentials } = useEssentials();
-
-    const selectedProvinceId = watch('province_id');
-
-    // Filter cities based on selected province
-    const filteredCities = React.useMemo(() => {
-        if (!selectedProvinceId || !essentials?.city) return [];
-        // Assuming cities have a province_id field - adjust based on actual API response
-        return essentials.city.map((c) => ({ label: c.name, value: c.id }));
-    }, [selectedProvinceId, essentials?.city]);
-
-    // Reset city when province changes
-    React.useEffect(() => {
-        if (selectedProvinceId) {
-            const currentCityId = form.getValues('city_id');
-            // Only reset if current city doesn't belong to selected province
-            // This logic may need adjustment based on actual API structure
-            if (currentCityId) {
-                // For now, we'll keep the city selection
-                // In production, you should validate if city belongs to selected province
-            }
-        }
-    }, [selectedProvinceId]);
 
     return (
         <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
@@ -51,7 +27,7 @@ export function LocationStep({ form }: LocationStepProps) {
                                 onValueChange={(val) => {
                                     onChange(val);
                                     // Reset city when province changes
-                                    setValue('city_id', 0);
+                                    setValue('city_id', null);
                                 }}
                                 required
                             />
@@ -75,7 +51,9 @@ export function LocationStep({ form }: LocationStepProps) {
                                 onValueChange={(val) => {
                                     onChange(val);
                                 }}
+                                regionId={form.getValues("province_id")}
                                 required
+                                disabled={!form.getValues("province_id")}
                             />
                         )}
                     />

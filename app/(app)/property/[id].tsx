@@ -10,9 +10,6 @@ import {
     BedDouble,
     Bath,
     Ruler,
-    Phone,
-    MessageSquare,
-    DollarSign,
     X,
     Home
 } from 'lucide-react-native';
@@ -22,10 +19,16 @@ import { SafeAreaView } from '@/components/ui/safe-area-view';
 import { useGetProperty } from '@/lib/feature/Property/hooks/use-get-property';
 import { MEDIA_URL } from '@/lib/core/config/constants';
 import { LocationMapView } from '@/components/ui/location-map-view';
+import { PropertyRequestSheet } from '@/lib/feature/Leads/components/property-request-sheet';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { useRef } from 'react';
+import useAuth from '@/lib/feature/User/store/useAuth';
+import { Toast } from 'toastify-react-native';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
 export default function PropertyDetailsScreen() {
+    const { isAuthenticated } = useAuth();
     const { id } = useLocalSearchParams<{ id: string }>();
     const { theme } = useUniwind();
     const isDarkMode = theme === 'dark';
@@ -34,6 +37,7 @@ export default function PropertyDetailsScreen() {
 
     const [currentIndex, setCurrentIndex] = useState(0);
     const [isViewerVisible, setIsViewerVisible] = useState(false);
+    const bottomSheetRef = useRef<BottomSheetModal>(null);
 
     // Prepare images for the viewer
     const images = property?.images?.sort((a, b) => a.order - b.order) || [];
@@ -207,25 +211,30 @@ export default function PropertyDetailsScreen() {
                 )}
                 style={{ paddingBottom: Platform.OS === 'ios' ? 34 : 16 }}
             >
-                <Button className="flex-1 bg-green-600" variant="default">
-                    <View className="flex-row items-center gap-2">
-                        <Phone size={18} color="white" />
-                        <Text className="text-white font-medium">Call</Text>
-                    </View>
-                </Button>
-                <Button className="flex-1 bg-secondary" variant="secondary">
-                    <View className="flex-row items-center gap-2">
-                        <MessageSquare size={18} color={isDarkMode ? "#fff" : "#000"} />
-                        <Text className="font-medium">Message</Text>
-                    </View>
-                </Button>
-                <Button className="flex-1" variant="outline">
-                    <View className="flex-row items-center gap-2">
-                        <DollarSign size={18} color={isDarkMode ? "#fff" : "#000"} />
-                        <Text className="font-medium">{property.listing_type === 'rent' ? 'Rent' : 'Buy'}</Text>
-                    </View>
+                <Button
+                    className="flex-1"
+                    size="lg"
+                    onPress={() => {
+                        if (!isAuthenticated) {
+                            Toast.error('Please login to contact the agent');
+                            return;
+                        }
+                        else {
+                            // @ts-ignore
+                            bottomSheetRef.current?.present();
+                        }
+                    }}
+                >
+                    <Text className="font-bold">Contact Agent</Text>
                 </Button>
             </View>
+
+            <PropertyRequestSheet
+                ref={bottomSheetRef}
+                propertyId={Number(property.id)}
+                listingType={property.listing_type}
+                propertyTitle={property.title}
+            />
 
             {/* Image Viewer */}
             {images.length > 0 && (

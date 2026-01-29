@@ -1,6 +1,6 @@
-import { View, Image, Pressable, TouchableOpacity } from 'react-native';
+import { View, Image, Pressable } from 'react-native';
 import { Text } from '@/components/ui/text';
-import { BedDouble, Bath, Ruler, MapPin, Heart, Star } from 'lucide-react-native';
+import { BedDouble, Bath, Ruler, MapPin } from 'lucide-react-native';
 import { useUniwind } from 'uniwind';
 import { cn } from '@/lib/utils';
 import { PropertyListItem } from '@/lib/feature/Property/types/property';
@@ -45,14 +45,6 @@ export function PropertyCard({ property, onPress }: PropertyCardProps) {
                 <View className="absolute top-4 left-4 bg-background/90 px-3 py-1 rounded-full shadow-sm backdrop-blur-md">
                     <Text className="text-xs font-bold text-foreground uppercase tracking-wider">{property.property_type}</Text>
                 </View>
-
-                {/* Favorite Button */}
-                <TouchableOpacity
-                    className="absolute top-4 right-4 w-9 h-9 bg-background/90 rounded-full items-center justify-center shadow-sm backdrop-blur-md"
-                    onPress={() => console.log('Favorite toggled')}
-                >
-                    <Heart size={18} color={isDarkMode ? "#fff" : "#000"} />
-                </TouchableOpacity>
 
                 {/* Price Tag (Floating) */}
                 <View className="absolute bottom-4 left-4 bg-primary/95 px-4 py-2 rounded-xl shadow-lg">
