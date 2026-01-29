@@ -21,7 +21,8 @@ import {
   TrendingUp,
   Calendar,
   CreditCard,
-  Crown
+  Crown,
+  MessageSquare
 } from 'lucide-react-native';
 import { useTheme } from '@react-navigation/native';
 import { ThemeToggle } from '@/components/ui/theme-toggle';
@@ -44,7 +45,6 @@ export default function Profile() {
   const logoutSheetRef = useRef<LogoutSheetRef>(null);
   const [refreshing, setRefreshing] = useState(false);
 
-  // Check if user has seller role
   const isSeller = user?.role === 'seller';
 
   const onRefresh = useCallback(async () => {
@@ -362,6 +362,11 @@ export default function Profile() {
                 icon={User}
                 title="Personal Information"
                 onPress={() => { }}
+              />
+              <SettingsItem
+                icon={MessageSquare}
+                title="My Requests"
+                onPress={() => router.push('/profile/my-requests')}
               />
               <SettingsItem
                 icon={Shield}

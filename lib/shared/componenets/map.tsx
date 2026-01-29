@@ -41,7 +41,7 @@ export default function LocationPicker({
     const [searchResults, setSearchResults] = useState<SearchResult[]>([]);
     const [isSearching, setIsSearching] = useState(false);
     const [showResults, setShowResults] = useState(false);
-    const searchTimeout = useRef<NodeJS.Timeout | null>(null);
+    const searchTimeout = useRef<number | null>(null);
 
     useEffect(() => {
         (async () => {

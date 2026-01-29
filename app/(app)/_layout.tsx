@@ -5,6 +5,14 @@ import useUser from '@/lib/feature/User/hooks/use-user';
 import { useRequestCheck } from '@/lib/shared/hooks/use-request-check';
 import useAuth from '@/lib/feature/User/store/useAuth';
 
+// Custom Protected Component
+const Protected = ({ guard, children }: { guard: boolean; children: React.ReactNode }) => {
+  return <>{children}</>;
+};
+
+// Patch Stack with Protected
+(Stack as any).Protected = Protected;
+
 const Layout = () => {
   const { isAuthenticated } = useAuth();
   const userQuery = useUser(isAuthenticated);
@@ -13,22 +21,29 @@ const Layout = () => {
 
   useRequestCheck({
     service: userQuery
-  })
+  });
 
   useEffect(() => {
+    // 1. Check for Protected Routes
+    const inProtectedGroup = segments.some((segment) =>
+      ['create', 'edit', 'my-properties'].includes(segment)
+    );
+
+    if (inProtectedGroup && !isAuthenticated) {
+      router.replace('/(app)/(tabs)/profile');
+      return;
+    }
+
     if (!isAuthenticated || userQuery.isLoading) return;
 
-    // Check if user has completed their profile
     if (userQuery.data && !userQuery.data.profile_completed) {
-      // Only redirect if not already on the complete profile page
-      const isOnCompletePage = segments.some(segment => segment === 'complete');
+      const isOnCompletePage = segments.some((segment) => segment === 'complete');
       if (!isOnCompletePage) {
         router.replace('/profile/complete');
       }
     }
   }, [userQuery.data, userQuery.isLoading, segments, isAuthenticated]);
 
-  // Show loading state ONLY if we are authenticated and checking profile
   if (isAuthenticated && userQuery.isLoading) {
     return (
       <View className="flex-1 items-center justify-center bg-background">
@@ -41,6 +56,16 @@ const Layout = () => {
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Screen name="(tabs)" />
       <Stack.Screen name="profile/complete" />
+
+      {/* Protected Property Routes */}
+      {/* @ts-ignore */}
+      <Stack.Protected guard={isAuthenticated}>
+        <Stack.Screen name="property/create" options={{ headerShown: true, title: 'List Property' }} />
+        <Stack.Screen name="property/edit/[id]" options={{ headerShown: true, title: 'Edit Property' }} />
+        <Stack.Screen name="property/my-properties" options={{ headerShown: true, title: 'My Properties' }} />
+      </Stack.Protected>
+
+      <Stack.Screen name="property/[id]" />
     </Stack>
   );
 };

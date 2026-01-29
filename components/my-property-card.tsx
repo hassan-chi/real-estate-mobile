@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { View, Image, Pressable, TouchableOpacity, Alert } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { BedDouble, Bath, Ruler, MapPin, Pencil, Trash2 } from 'lucide-react-native';
@@ -6,6 +7,8 @@ import { cn } from '@/lib/utils';
 import { PropertyListItem } from '@/lib/feature/Property/types/property';
 import { MEDIA_URL } from '@/lib/core/config/constants';
 import { LinearGradient } from 'expo-linear-gradient';
+import { DeleteConfirmationSheet } from '@/components/delete-confirmation-sheet';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
 interface MyPropertyCardProps {
     property: PropertyListItem;
@@ -17,6 +20,7 @@ interface MyPropertyCardProps {
 export function MyPropertyCard({ property, onEdit, onDelete, isDeleting }: MyPropertyCardProps) {
     const { theme } = useUniwind();
     const isDarkMode = theme === 'dark';
+    const deleteSheetRef = useRef<BottomSheetModal>(null);
 
     const formatPrice = (price: number) => {
         return new Intl.NumberFormat('en-US', {
@@ -27,14 +31,12 @@ export function MyPropertyCard({ property, onEdit, onDelete, isDeleting }: MyPro
     const coverImage = property?.images?.find((img) => img.is_cover)?.url || property?.images?.[0]?.url;
 
     const handleDelete = () => {
-        Alert.alert(
-            'Delete Property',
-            'Are you sure you want to delete this property? This action cannot be undone.',
-            [
-                { text: 'Cancel', style: 'cancel' },
-                { text: 'Delete', style: 'destructive', onPress: onDelete },
-            ]
-        );
+        deleteSheetRef.current?.present();
+    };
+
+    const handleConfirmDelete = () => {
+        onDelete?.();
+        deleteSheetRef.current?.dismiss();
     };
 
     return (
@@ -146,6 +148,14 @@ export function MyPropertyCard({ property, onEdit, onDelete, isDeleting }: MyPro
                     </TouchableOpacity>
                 </View>
             </View>
+
+            <DeleteConfirmationSheet
+                ref={deleteSheetRef}
+                onConfirm={handleConfirmDelete}
+                title="Delete Property"
+                description={`Are you sure you want to delete "${property.title}"? This action cannot be undone.`}
+                isDeleting={isDeleting}
+            />
         </View>
     );
 }

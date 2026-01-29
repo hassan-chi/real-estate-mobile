@@ -205,9 +205,3 @@ export const createPropertySchema = basicInfoSchema
     .merge(mapLocationSchema)
     .merge(imagesSchema);
 
-export type BasicInfoFormData = z.infer<typeof basicInfoSchema>;
-export type PricingFormData = z.infer<typeof pricingSchema>;
-export type LocationFormData = z.infer<typeof locationSchema>;
-export type DetailsFormData = z.infer<typeof detailsSchema>;
-export type MapLocationFormData = z.infer<typeof mapLocationSchema>;
-export type ImagesFormData = z.infer<typeof imagesSchema>;
