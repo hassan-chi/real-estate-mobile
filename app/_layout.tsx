@@ -17,11 +17,27 @@ import axiosInstance from '@/lib/core/api/client';
 import { ActivityIndicator, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
+import { LogLevel , OneSignal } from 'react-native-onesignal';
+import * as Notifications from 'expo-notifications';
 
 export { ErrorBoundary } from 'expo-router';
 
 const queryClient = new QueryClient();
 
+
+Notifications.setNotificationHandler({
+  handleNotification: async () => ({
+    shouldShowAlert: true,
+    shouldPlaySound: false,
+    shouldSetBadge: false,
+    shouldShowInForeground: true,
+    shouldShowBanner: true,
+    shouldShowList: true,
+  }),
+});
+OneSignal.Debug.setLogLevel(LogLevel.Verbose);
+OneSignal.initialize('88094226-5887-4939-8c97-b2aa5e1f8137');
+OneSignal.Notifications.requestPermission(true);
 export default function RootLayout() {
   const { theme } = useUniwind();
   const { setIsAuthenticated, setIsAuthLoading, setToken, isAuthLoading, setQueryClient } =

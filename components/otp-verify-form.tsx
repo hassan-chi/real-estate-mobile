@@ -12,6 +12,7 @@ import useLogin from '@/lib/feature/User/hooks/use-login';
 import useAuth from '@/lib/feature/User/store/useAuth';
 import axiosInstance from '@/lib/core/api/client';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { OneSignal } from 'react-native-onesignal';
 
 export function OtpVerifyForm() {
   const { setIsAuthenticated } = useAuth();
@@ -30,12 +31,6 @@ export function OtpVerifyForm() {
     if (!token || otp.length !== 5) {
       return;
     }
-
-    console.log('Verify OTP:', {
-      token: token,
-      code: otp,
-    });
-
     verifyMutation.mutate({
       token: token,
       code: otp,
@@ -51,6 +46,9 @@ export function OtpVerifyForm() {
       AsyncStorage.setItem('@userToken', JSON.stringify({ token: verifyMutation.data?.token }));
       axiosInstance.defaults.headers.common['Authorization'] =
         `Bearer ${verifyMutation.data?.token}`;
+      if (verifyMutation.data?.user_id) {
+        OneSignal.login(verifyMutation.data.user_id.toString());
+      }
       router.replace('/');
     },
   });
