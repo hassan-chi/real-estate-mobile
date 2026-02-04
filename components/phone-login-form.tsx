@@ -100,7 +100,7 @@ export function PhoneLoginForm() {
     })
 
     return (
-        <KeyboardAvoidingView className="flex-1 justify-center">
+        <KeyboardAvoidingView className="flex-1 justify-center" behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
             <View className="gap-6">
                 <Card className="border-border/0 sm:border-border shadow-none sm:shadow-sm sm:shadow-black/5">
                     <CardHeader>
@@ -162,15 +162,8 @@ export function PhoneLoginForm() {
                                             }}
                                             onChangeText={(text) => {
                                                 onChange(text);
-                                                console.log(
-                                                    'Phone number:',
-                                                    text,
-                                                    'isValidNumber:',
-                                                    isValidNumber(text, countryCode)
-                                                );
                                             }}
                                             onChangeCountry={(country) => {
-                                                console.log('Country:', country);
                                                 setCountryCode(country.cca2);
                                             }}
                                         />

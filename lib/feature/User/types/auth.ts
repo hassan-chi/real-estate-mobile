@@ -47,6 +47,7 @@ type VerifyPayload = {
 
 type VerifyResponse = {
   token: string;
+  user_id: number;
 };
 
 type CompleteProfilePayload = {

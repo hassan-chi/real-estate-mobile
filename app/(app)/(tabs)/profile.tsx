@@ -35,6 +35,7 @@ import { useUniwind } from 'uniwind';
 
 import { GuestProfileView } from '@/components/guest-profile-view';
 import type { SellerSubscription } from '@/lib/feature/User/types/seller';
+import { OneSignal } from 'react-native-onesignal';
 
 
 export default function Profile() {
@@ -127,6 +128,7 @@ export default function Profile() {
     await AsyncStorage.removeItem('@userToken');
     axiosInstance.defaults.headers.common['Authorization'] = ``;
     logout();
+    OneSignal.logout();
     router.replace('/');
   };
 
