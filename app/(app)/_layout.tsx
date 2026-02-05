@@ -26,7 +26,7 @@ const Layout = () => {
   useEffect(() => {
     // 1. Check for Protected Routes
     const inProtectedGroup = segments.some((segment) =>
-      ['create', 'edit', 'my-properties'].includes(segment)
+      ['create', 'edit', 'my-properties', 'notifications'].includes(segment)
     );
 
     if (inProtectedGroup && !isAuthenticated) {
@@ -58,11 +58,11 @@ const Layout = () => {
       <Stack.Screen name="profile/complete" />
 
       {/* Protected Property Routes */}
-      {/* @ts-ignore */}
       <Stack.Protected guard={isAuthenticated}>
         <Stack.Screen name="property/create" options={{ headerShown: true, title: 'List Property' }} />
         <Stack.Screen name="property/edit/[id]" options={{ headerShown: true, title: 'Edit Property' }} />
         <Stack.Screen name="property/my-properties" options={{ headerShown: true, title: 'My Properties' }} />
+        <Stack.Screen name="notifications/index" />
       </Stack.Protected>
 
       <Stack.Screen name="property/[id]" />

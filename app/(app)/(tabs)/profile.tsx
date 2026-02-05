@@ -27,7 +27,7 @@ import {
 import { useTheme } from '@react-navigation/native';
 import { ThemeToggle } from '@/components/ui/theme-toggle';
 import useAuth from '@/lib/feature/User/store/useAuth';
-import { useRef, useState, useCallback } from 'react';
+import { useRef } from 'react';
 import { LogoutSheet, LogoutSheetRef } from '@/components/logout-sheet';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axiosInstance from '@/lib/core/api/client';
@@ -36,6 +36,7 @@ import { useUniwind } from 'uniwind';
 import { GuestProfileView } from '@/components/guest-profile-view';
 import type { SellerSubscription } from '@/lib/feature/User/types/seller';
 import { OneSignal } from 'react-native-onesignal';
+import { useRefresh } from '@/lib/shared/hooks/use-refresh';
 
 
 export default function Profile() {
@@ -44,21 +45,11 @@ export default function Profile() {
   const { theme } = useUniwind();
   const isDarkMode = theme === 'dark';
   const logoutSheetRef = useRef<LogoutSheetRef>(null);
-  const [refreshing, setRefreshing] = useState(false);
-
+  const { refreshing, onRefresh } = useRefresh({
+    queryKeys: [['user']],
+  });
   const isSeller = user?.role === 'seller';
 
-  const onRefresh = useCallback(async () => {
-    setRefreshing(true);
-    try {
-      await queryClient?.invalidateQueries({ queryKey: ['user'] });
-      await queryClient?.refetchQueries({ queryKey: ['user'] });
-    } catch (error) {
-      console.error('Error refreshing profile:', error);
-    } finally {
-      setRefreshing(false);
-    }
-  }, [queryClient]);
 
   // Mock subscription data - TODO: Replace with API data
   const subscription: SellerSubscription = {

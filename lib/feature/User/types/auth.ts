@@ -30,6 +30,7 @@ type User = {
   country: Country;
   province: Province;
   city: City;
+  unread_notification_count: number;
 };
 
 type LoginPayload = {
