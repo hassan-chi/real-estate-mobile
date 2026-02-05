@@ -11,6 +11,9 @@ import { useGetProperties } from '@/lib/feature/Property/hooks/use-get-propertie
 import type { PropertyFilterParams, PropertyListItem } from '@/lib/feature/Property/types/property';
 import { PropertyCard } from '@/components/property-card';
 import { SearchInput } from '@/components/ui/search-input';
+import { useGetAds } from '@/lib/feature/Ads/hooks/use-get-ads';
+import { SearchAdCard } from '@/components/search-ad-card';
+import type { Ad } from '@/lib/feature/Ads/types/ad';
 
 export type SearchFilters = {
   province_id?: number;
@@ -52,7 +55,34 @@ export default function SearchScreen() {
     isRefetching,
   } = useGetProperties(apiFilters, searchQuery);
 
-  // Flatten pages into a single array of properties
+  // Fetch search ads
+  const { data: searchAds } = useGetAds('search');
+
+  // Define types for list items
+  type ListItem =
+    | { type: 'property'; data: PropertyListItem }
+    | { type: 'ad'; data: Ad };
+
+  // Flatten pages into a single array of properties and inject ads every 2 properties
+  const listData: ListItem[] = useMemo(() => {
+    const properties = data?.pages.flatMap(page => page.items) ?? [];
+    const result: ListItem[] = [];
+    let adIndex = 0;
+
+    properties.forEach((property, index) => {
+      result.push({ type: 'property', data: property });
+
+      // Insert an ad after every 2 properties
+      if ((index + 1) % 2 === 0 && searchAds && searchAds.length > 0) {
+        const ad = searchAds[adIndex % searchAds.length];
+        result.push({ type: 'ad', data: ad });
+        adIndex++;
+      }
+    });
+
+    return result;
+  }, [data, searchAds]);
+
   const properties = useMemo(() => {
     return data?.pages.flatMap(page => page.items) ?? [];
   }, [data]);
@@ -69,9 +99,12 @@ export default function SearchScreen() {
     }
   }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
-  const renderPropertyItem = useCallback(({ item }: { item: PropertyListItem }) => (
-    <PropertyCard property={item} onPress={() => router.push(`/property/${item.id}`)} />
-  ), [isDarkMode, router]);
+  const renderItem = useCallback(({ item }: { item: ListItem }) => {
+    if (item.type === 'ad') {
+      return <SearchAdCard ad={item.data} />;
+    }
+    return <PropertyCard property={item.data} onPress={() => router.push(`/property/${item.data.id}`)} />;
+  }, [router]);
 
   const renderFooter = useCallback(() => {
     if (!isFetchingNextPage) return null;
@@ -119,9 +152,13 @@ export default function SearchScreen() {
           </View>
         ) : (
           <FlatList
-            data={properties}
-            keyExtractor={(item) => item.id.toString()}
-            renderItem={renderPropertyItem}
+            data={listData}
+            keyExtractor={(item, index) =>
+              item.type === 'ad'
+                ? `ad-${item.data.id}-${index}`
+                : `property-${item.data.id}`
+            }
+            renderItem={renderItem}
             contentContainerStyle={{ paddingBottom: 100 }}
             showsVerticalScrollIndicator={false}
             onEndReached={handleLoadMore}

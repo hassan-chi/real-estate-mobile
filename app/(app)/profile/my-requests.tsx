@@ -69,7 +69,6 @@ export default function MyRequestsScreen() {
         return (
             <TouchableOpacity
                 activeOpacity={0.7}
-                onPress={() => router.push(`/(app)/(secured)/property/${item.property_id}`)}
                 className={cn(
                     "p-4 mb-3 rounded-xl border",
                     isDarkMode ? "bg-muted/10 border-border" : "bg-white border-gray-100"

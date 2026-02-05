@@ -1,13 +1,16 @@
-export type PlanType = 'monthly' | 'yearly' | 'per_listing';
+export type PlanType = 'monthly' | 'yearly' | 'perlisting';
 
-export interface SellerSubscription {
-    id: string;
-    seller_id: string;
-    price: number;
+export interface UserSubscription {
+    id: number;
     start_date: string;
-    plan_type: PlanType;
     end_date: string;
     active: boolean;
+    created_at: string;
+    price: number;
+    plan: PlanType;
+    listing_credits: number;
+    used_credits: number;
+    remaining_credits: number;
 }
 
 export interface SellerStats {
@@ -20,6 +23,6 @@ export interface SellerProfile {
     isSeller: boolean;
     isVerified: boolean;
     memberSince: string;
-    subscription: SellerSubscription | null;
+    subscription: UserSubscription | null;
     stats: SellerStats;
 }
