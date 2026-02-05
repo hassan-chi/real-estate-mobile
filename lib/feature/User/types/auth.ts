@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { isValidNumber, CountryCode } from 'react-native-phone-entry';
+import type { UserSubscription } from './seller';
 
 // Zod schema for phone login validation
 export const phoneLoginSchema = z.object({
@@ -24,13 +25,18 @@ type User = {
   username: string;
   phone: string;
   email: string;
-  role: 'user' | 'seller' |  'agent' | 'admin';
+  role: 'user' | 'seller' | 'agent' | 'admin';
   is_verified: boolean;
   profile_completed: boolean;
   country: Country;
   province: Province;
   city: City;
   unread_notification_count: number;
+  subscription: UserSubscription | null;
+  total_properties: number;
+  total_sold_properties: number;
+  total_rented_properties: number;
+  total_active_listings: number;
 };
 
 type LoginPayload = {

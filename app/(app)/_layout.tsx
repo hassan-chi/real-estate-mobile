@@ -5,13 +5,7 @@ import useUser from '@/lib/feature/User/hooks/use-user';
 import { useRequestCheck } from '@/lib/shared/hooks/use-request-check';
 import useAuth from '@/lib/feature/User/store/useAuth';
 
-// Custom Protected Component
-const Protected = ({ guard, children }: { guard: boolean; children: React.ReactNode }) => {
-  return <>{children}</>;
-};
 
-// Patch Stack with Protected
-(Stack as any).Protected = Protected;
 
 const Layout = () => {
   const { isAuthenticated } = useAuth();
@@ -24,7 +18,6 @@ const Layout = () => {
   });
 
   useEffect(() => {
-    // 1. Check for Protected Routes
     const inProtectedGroup = segments.some((segment) =>
       ['create', 'edit', 'my-properties', 'notifications'].includes(segment)
     );
@@ -57,13 +50,11 @@ const Layout = () => {
       <Stack.Screen name="(tabs)" />
       <Stack.Screen name="profile/complete" />
 
-      {/* Protected Property Routes */}
-      <Stack.Protected guard={isAuthenticated}>
-        <Stack.Screen name="property/create" options={{ headerShown: true, title: 'List Property' }} />
-        <Stack.Screen name="property/edit/[id]" options={{ headerShown: true, title: 'Edit Property' }} />
-        <Stack.Screen name="property/my-properties" options={{ headerShown: true, title: 'My Properties' }} />
-        <Stack.Screen name="notifications/index" />
-      </Stack.Protected>
+      {/* Protected Routes - guarded by useEffect above */}
+      <Stack.Screen name="property/create" options={{ headerShown: true, title: 'List Property' }} />
+      <Stack.Screen name="property/edit/[id]" options={{ headerShown: true, title: 'Edit Property' }} />
+      <Stack.Screen name="property/my-properties" options={{ headerShown: true, title: 'My Properties' }} />
+      <Stack.Screen name="notifications/index" />
 
       <Stack.Screen name="property/[id]" />
     </Stack>

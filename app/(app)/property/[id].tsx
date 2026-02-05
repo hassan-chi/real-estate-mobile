@@ -24,6 +24,8 @@ import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { useRef } from 'react';
 import useAuth from '@/lib/feature/User/store/useAuth';
 import { Toast } from 'toastify-react-native';
+import { useGetAds } from '@/lib/feature/Ads/hooks/use-get-ads';
+import { DetailsAdBanner } from '@/components/details-ad-banner';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
@@ -38,6 +40,10 @@ export default function PropertyDetailsScreen() {
     const [currentIndex, setCurrentIndex] = useState(0);
     const [isViewerVisible, setIsViewerVisible] = useState(false);
     const bottomSheetRef = useRef<BottomSheetModal>(null);
+
+    // Fetch details ads
+    const { data: detailsAds } = useGetAds('details');
+    const detailsAd = detailsAds?.[0];
 
     // Prepare images for the viewer
     const images = property?.images?.sort((a, b) => a.order - b.order) || [];
@@ -199,6 +205,13 @@ export default function PropertyDetailsScreen() {
                             title={property.title}
                             height={200}
                         />
+                    )}
+
+                    {/* Details Ad Banner */}
+                    {detailsAd && (
+                        <View className="mt-4">
+                            <DetailsAdBanner ad={detailsAd} />
+                        </View>
                     )}
                 </View>
             </ScrollView>

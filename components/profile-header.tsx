@@ -31,18 +31,18 @@ export function ProfileHeader() {
 
             <View className="flex-row gap-8 mt-6 w-full justify-center">
                 <View className="items-center">
-                    <Text className="font-bold text-lg">0</Text>
+                    <Text className="font-bold text-lg">{user?.total_properties}</Text>
                     <Text className="text-xs text-muted-foreground uppercase tracking-wider">Properties</Text>
                 </View>
-                <View className="w-[1px] h-full bg-border" />
+                <View className="w-px h-full bg-border" />
                 <View className="items-center">
-                    <Text className="font-bold text-lg">0</Text>
-                    <Text className="text-xs text-muted-foreground uppercase tracking-wider">Reviews</Text>
-                </View>
-                <View className="w-[1px] h-full bg-border" />
-                <View className="items-center">
-                    <Text className="font-bold text-lg">0</Text>
+                    <Text className="font-bold text-lg">{user?.total_sold_properties}</Text>
                     <Text className="text-xs text-muted-foreground uppercase tracking-wider">Sold</Text>
+                </View>
+                <View className="w-px h-full bg-border" />
+                <View className="items-center">
+                    <Text className="font-bold text-lg">{user?.total_rented_properties}</Text>
+                    <Text className="text-xs text-muted-foreground uppercase tracking-wider">Rented</Text>
                 </View>
             </View>
         </View>
