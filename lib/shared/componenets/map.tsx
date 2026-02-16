@@ -7,7 +7,6 @@ import { Search, X } from "lucide-react-native";
 
 // Free OpenStreetMap style URL
 const OSM_STYLE_URL = 'https://tiles.openfreemap.org/styles/liberty';
-
 // Photon geocoding API (free, no API key needed)
 const PHOTON_API = 'https://photon.komoot.io/api';
 
@@ -36,7 +35,7 @@ export default function LocationPicker({
     isLoading?: boolean;
 }) {
     const cameraRef = useRef<MapLibreGL.Camera>(null);
-    const [center, setCenter] = useState<[number, number]>([51.5074, -0.1278]);
+    const [center, setCenter] = useState<[number, number]>([46.6753, 24.7136]); // [longitude, latitude] - Riyadh
     const [searchQuery, setSearchQuery] = useState('');
     const [searchResults, setSearchResults] = useState<SearchResult[]>([]);
     const [isSearching, setIsSearching] = useState(false);
@@ -144,8 +143,10 @@ export default function LocationPicker({
                 >
                     <MapLibreGL.Camera
                         ref={cameraRef}
-                        centerCoordinate={center}
-                        zoomLevel={15}
+                        defaultSettings={{
+                            centerCoordinate: [46.6753, 24.7136],
+                            zoomLevel: 15
+                        }}
                     />
                 </MapLibreGL.MapView>
             </View>

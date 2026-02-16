@@ -27,14 +27,14 @@ import {
 
 const TOTAL_STEPS = 6;
 
-const STEP_LABELS = ['Info', 'Price', 'Location', 'Details', 'Map', 'Images'];
+const STEP_LABELS = ['Info', 'Location', 'Details', 'Price', 'Map', 'Images'];
 
 // Schema for each step
 const STEP_SCHEMAS = [
     basicInfoSchema,
-    pricingSchema,
     locationSchema,
     detailsSchema,
+    pricingSchema,
     mapLocationSchema,
     imagesSchema,
 ];
@@ -145,11 +145,11 @@ export function CreatePropertyWizard() {
             case 1:
                 return <BasicInfoStep form={form} />;
             case 2:
-                return <PricingStep form={form} />;
-            case 3:
                 return <LocationStep form={form} />;
-            case 4:
+            case 3:
                 return <DetailsStep form={form} />;
+            case 4:
+                return <PricingStep form={form} />;
             case 5:
                 return (
                     <MapLocationStep

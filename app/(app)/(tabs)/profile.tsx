@@ -19,7 +19,8 @@ import {
   Calendar,
   CreditCard,
   Crown,
-  MessageSquare
+  MessageSquare,
+  MessageCircle
 } from 'lucide-react-native';
 import { useTheme } from '@react-navigation/native';
 import { ThemeToggle } from '@/components/ui/theme-toggle';
@@ -162,26 +163,26 @@ export default function Profile() {
               {subscription && (
                 <View>
                   <Text className="text-sm font-bold text-muted-foreground mb-3 px-1 uppercase tracking-wider">Your Subscription</Text>
-                  <View className={`rounded-2xl overflow-hidden border ${subscription.active ? 'border-amber-500/30' : 'border-border'}`}>
-                    <View className={`${isDarkMode ? 'bg-amber-500/10' : 'bg-amber-50'} p-4`}>
+                  <View className={`rounded-2xl overflow-hidden border ${subscription.active ? (isDarkMode ? 'border-amber-500/30' : 'border-amber-500/30') : 'border-destructive/50'}`}>
+                    <View className={`${isDarkMode ? (subscription.active ? 'bg-amber-500/10' : 'bg-destructive/10') : (subscription.active ? 'bg-amber-50' : 'bg-destructive/10')} p-4`}>
                       <View className="flex-row items-center justify-between mb-4">
                         <View className="flex-row items-center gap-3">
-                          <View className={`w-12 h-12 rounded-xl ${isDarkMode ? 'bg-amber-500/20' : 'bg-amber-500/10'} items-center justify-center`}>
-                            <Crown size={24} color="#F59E0B" />
+                          <View className={`w-12 h-12 rounded-xl ${isDarkMode ? (subscription.active ? 'bg-amber-500/20' : 'bg-destructive/20') : (subscription.active ? 'bg-amber-500/10' : 'bg-destructive/10')} items-center justify-center`}>
+                            <Crown size={24} color={subscription.active ? "#F59E0B" : "#ef4444"} />
                           </View>
                           <View>
                             <View className="flex-row items-center gap-2">
                               <Text className="font-bold text-lg">{getPlanLabel(subscription.plan)} Plan</Text>
-                              {subscription.active && (
-                                <View className="bg-green-500 px-2 py-0.5 rounded-full">
-                                  <Text className="text-[10px] font-bold text-white">ACTIVE</Text>
-                                </View>
-                              )}
+                              <View className={`${subscription.active ? 'bg-green-500' : 'bg-destructive'} px-2 py-0.5 rounded-full`}>
+                                <Text className="text-[10px] font-bold text-white">{subscription.active ? 'ACTIVE' : 'EXPIRED'}</Text>
+                              </View>
                             </View>
                             <Text className="text-muted-foreground text-sm">
-                              {subscription.plan === 'perlisting'
-                                ? `${subscription.remaining_credits} credits remaining`
-                                : `$${subscription.price}/${subscription.plan === 'yearly' ? 'year' : 'month'}`
+                              {subscription.active
+                                ? (subscription.plan === 'perlisting'
+                                  ? `${subscription.remaining_credits} credits remaining`
+                                  : `$${subscription.price}/${subscription.plan === 'yearly' ? 'year' : 'month'}`)
+                                : 'Please renew your subscription.'
                               }
                             </Text>
                           </View>
@@ -189,57 +190,59 @@ export default function Profile() {
                       </View>
 
                       {/* Subscription Details */}
-                      <View className={`rounded-xl p-3 ${isDarkMode ? 'bg-card/50' : 'bg-white/80'}`}>
-                        {subscription.plan === 'perlisting' ? (
-                          <>
-                            <View className="flex-row justify-between items-center">
-                              <View className="flex-row items-center gap-2">
-                                <CreditCard size={16} color={isDarkMode ? '#9CA3AF' : '#6B7280'} />
-                                <Text className="text-sm text-muted-foreground">Total Credits</Text>
+                      {subscription.active && (
+                        <View className={`rounded-xl p-3 ${isDarkMode ? 'bg-card/50' : 'bg-white/80'}`}>
+                          {subscription.plan === 'perlisting' ? (
+                            <>
+                              <View className="flex-row justify-between items-center">
+                                <View className="flex-row items-center gap-2">
+                                  <CreditCard size={16} color={isDarkMode ? '#9CA3AF' : '#6B7280'} />
+                                  <Text className="text-sm text-muted-foreground">Total Credits</Text>
+                                </View>
+                                <Text className="font-medium">{subscription.listing_credits}</Text>
                               </View>
-                              <Text className="font-medium">{subscription.listing_credits}</Text>
-                            </View>
-                            <View className="h-px bg-border/50 my-2" />
-                            <View className="flex-row justify-between items-center">
-                              <View className="flex-row items-center gap-2">
-                                <Home size={16} color={isDarkMode ? '#9CA3AF' : '#6B7280'} />
-                                <Text className="text-sm text-muted-foreground">Used Credits</Text>
+                              <View className="h-px bg-border/50 my-2" />
+                              <View className="flex-row justify-between items-center">
+                                <View className="flex-row items-center gap-2">
+                                  <Home size={16} color={isDarkMode ? '#9CA3AF' : '#6B7280'} />
+                                  <Text className="text-sm text-muted-foreground">Used Credits</Text>
+                                </View>
+                                <Text className="font-medium">{subscription.used_credits}</Text>
                               </View>
-                              <Text className="font-medium">{subscription.used_credits}</Text>
-                            </View>
-                            <View className="h-px bg-border/50 my-2" />
-                            <View className="flex-row justify-between items-center">
-                              <View className="flex-row items-center gap-2">
-                                <TrendingUp size={16} color={isDarkMode ? '#9CA3AF' : '#6B7280'} />
-                                <Text className="text-sm text-muted-foreground">Remaining</Text>
+                              <View className="h-px bg-border/50 my-2" />
+                              <View className="flex-row justify-between items-center">
+                                <View className="flex-row items-center gap-2">
+                                  <TrendingUp size={16} color={isDarkMode ? '#9CA3AF' : '#6B7280'} />
+                                  <Text className="text-sm text-muted-foreground">Remaining</Text>
+                                </View>
+                                <Text className={`font-bold ${subscription.remaining_credits < 3 ? 'text-red-500' : 'text-green-500'}`}>
+                                  {subscription.remaining_credits} credits
+                                </Text>
                               </View>
-                              <Text className={`font-bold ${subscription.remaining_credits < 3 ? 'text-red-500' : 'text-green-500'}`}>
-                                {subscription.remaining_credits} credits
-                              </Text>
-                            </View>
-                          </>
-                        ) : (
-                          <>
-                            <View className="flex-row justify-between items-center">
-                              <View className="flex-row items-center gap-2">
-                                <Calendar size={16} color={isDarkMode ? '#9CA3AF' : '#6B7280'} />
-                                <Text className="text-sm text-muted-foreground">Renews</Text>
+                            </>
+                          ) : (
+                            <>
+                              <View className="flex-row justify-between items-center">
+                                <View className="flex-row items-center gap-2">
+                                  <Calendar size={16} color={isDarkMode ? '#9CA3AF' : '#6B7280'} />
+                                  <Text className="text-sm text-muted-foreground">Renews</Text>
+                                </View>
+                                <Text className="font-medium">{formatDate(subscription.end_date)}</Text>
                               </View>
-                              <Text className="font-medium">{formatDate(subscription.end_date)}</Text>
-                            </View>
-                            <View className="h-px bg-border/50 my-2" />
-                            <View className="flex-row justify-between items-center">
-                              <View className="flex-row items-center gap-2">
-                                <CreditCard size={16} color={isDarkMode ? '#9CA3AF' : '#6B7280'} />
-                                <Text className="text-sm text-muted-foreground">Days Remaining</Text>
+                              <View className="h-px bg-border/50 my-2" />
+                              <View className="flex-row justify-between items-center">
+                                <View className="flex-row items-center gap-2">
+                                  <CreditCard size={16} color={isDarkMode ? '#9CA3AF' : '#6B7280'} />
+                                  <Text className="text-sm text-muted-foreground">Days Remaining</Text>
+                                </View>
+                                <Text className={`font-bold ${getDaysRemaining() < 7 ? 'text-red-500' : 'text-green-500'}`}>
+                                  {getDaysRemaining()} days
+                                </Text>
                               </View>
-                              <Text className={`font-bold ${getDaysRemaining() < 7 ? 'text-red-500' : 'text-green-500'}`}>
-                                {getDaysRemaining()} days
-                              </Text>
-                            </View>
-                          </>
-                        )}
-                      </View>
+                            </>
+                          )}
+                        </View>
+                      )}
                     </View>
                   </View>
                 </View>
@@ -251,8 +254,9 @@ export default function Profile() {
                 <View className="gap-3">
                   {/* Add New Property - Primary CTA */}
                   <Button
-                    className="h-auto py-4 px-5 rounded-2xl bg-primary flex-row items-center justify-between"
-                    onPress={() => router.push('/property/create')}
+                    className={`h-auto py-4 px-5 rounded-2xl flex-row items-center justify-between ${subscription?.active ? 'bg-primary' : 'opacity-50'}`}
+                    onPress={() => subscription?.active && router.push('/property/create')}
+                    disabled={!subscription?.active}
                   >
                     <View className="flex-row items-center gap-3">
                       <View className="w-11 h-11 rounded-xl bg-white/20 items-center justify-center">
@@ -301,7 +305,7 @@ export default function Profile() {
               <SettingsItem
                 icon={User}
                 title="Personal Information"
-                onPress={() => { }}
+                onPress={() => router.push('/profile/edit')}
               />
               <SettingsItem
                 icon={MessageSquare}
@@ -318,10 +322,15 @@ export default function Profile() {
                 title="Notifications"
                 rightElement={
                   <View className={user?.unread_notification_count > 0 ? "bg-destructive rounded-full w-5 h-5 items-center justify-center" : "rounded-full w-5 h-5 items-center justify-center"}>
-                    <Text className="text-sm text-white font-bold">{user?.unread_notification_count}</Text>
+                    <Text className="text-sm text-foreground font-bold">{user?.unread_notification_count}</Text>
                   </View>
                 }
                 onPress={() => router.push('/notifications')}
+              />
+              <SettingsItem
+                icon={MessageCircle}
+                title="Messages"
+                onPress={() => router.push('/messages')}
               />
             </View>
           </View>

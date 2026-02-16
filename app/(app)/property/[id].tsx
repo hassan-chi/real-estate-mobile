@@ -11,8 +11,11 @@ import {
     Bath,
     Ruler,
     X,
-    Home
+    Home,
+    MessageCircle
 } from 'lucide-react-native';
+import { useStartChat } from '@/lib/feature/Chat/hooks/use-start-chat';
+import { router } from 'expo-router';
 import { useUniwind } from 'uniwind';
 import { cn } from '@/lib/utils';
 import { SafeAreaView } from '@/components/ui/safe-area-view';
@@ -26,11 +29,12 @@ import useAuth from '@/lib/feature/User/store/useAuth';
 import { Toast } from 'toastify-react-native';
 import { useGetAds } from '@/lib/feature/Ads/hooks/use-get-ads';
 import { DetailsAdBanner } from '@/components/details-ad-banner';
+import { MortgageCalculator } from '@/components/tools/mortgage-calculator';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
 export default function PropertyDetailsScreen() {
-    const { isAuthenticated } = useAuth();
+    const { isAuthenticated, user } = useAuth();
     const { id } = useLocalSearchParams<{ id: string }>();
     const { theme } = useUniwind();
     const isDarkMode = theme === 'dark';
@@ -40,7 +44,7 @@ export default function PropertyDetailsScreen() {
     const [currentIndex, setCurrentIndex] = useState(0);
     const [isViewerVisible, setIsViewerVisible] = useState(false);
     const bottomSheetRef = useRef<BottomSheetModal>(null);
-
+    const isOwner = property?.owner_id === user?.id;
     // Fetch details ads
     const { data: detailsAds } = useGetAds('details');
     const detailsAd = detailsAds?.[0];
@@ -53,6 +57,25 @@ export default function PropertyDetailsScreen() {
         return new Intl.NumberFormat('en-US', {
             maximumFractionDigits: 0,
         }).format(price);
+    };
+
+    const { mutate: startChat, isPending: isStartingChat } = useStartChat();
+
+    const handleChat = () => {
+        if (!isAuthenticated) {
+            Toast.error('Please login to message the agent');
+            return;
+        }
+        if (property) {
+            startChat(Number(property.id), {
+                onSuccess: (room) => {
+                    router.push(`/messages/${room.id}`);
+                },
+                onError: () => {
+                    Toast.error('Failed to start chat');
+                }
+            });
+        }
     };
 
     // Loading state
@@ -213,41 +236,68 @@ export default function PropertyDetailsScreen() {
                             <DetailsAdBanner ad={detailsAd} />
                         </View>
                     )}
+
+                    {/* Mortgage Calculator */}
+                    {property.listing_type === 'sale' && property.price > 0 && (
+                        <View className="mt-4">
+                            <MortgageCalculator
+                                propertyPrice={property.price}
+                                currency={property.currency.symbol}
+                            />
+                        </View>
+                    )}
                 </View>
             </ScrollView>
 
             {/* Action Bar */}
-            <View
-                className={cn(
-                    "absolute bottom-0 left-0 right-0 p-4 border-t flex-row gap-3 pt-4 pb-8 bg-background",
-                    isDarkMode ? "border-border" : "border-gray-100"
-                )}
-                style={{ paddingBottom: Platform.OS === 'ios' ? 34 : 16 }}
-            >
-                <Button
-                    className="flex-1"
-                    size="lg"
-                    onPress={() => {
-                        if (!isAuthenticated) {
-                            Toast.error('Please login to contact the agent');
-                            return;
-                        }
-                        else {
-                            // @ts-ignore
-                            bottomSheetRef.current?.present();
-                        }
-                    }}
+            {!isOwner && (
+                <View
+                    className={cn(
+                        "absolute bottom-0 left-0 right-0 p-4 border-t flex-row gap-3 pt-4 pb-8 bg-background",
+                        isDarkMode ? "border-border" : "border-gray-100"
+                    )}
+                    style={{ paddingBottom: Platform.OS === 'ios' ? 34 : 16 }}
                 >
-                    <Text className="font-bold">Contact Agent</Text>
-                </Button>
-            </View>
-
+                    <Button
+                        className="flex-1 bg-muted"
+                        variant="outline"
+                        onPress={handleChat}
+                        disabled={isStartingChat}
+                    >
+                        {isStartingChat ? (
+                            <ActivityIndicator size="small" color={isDarkMode ? '#fff' : '#000'} />
+                        ) : (
+                            <View className="flex-row items-center gap-2">
+                                <MessageCircle size={20} color={isDarkMode ? '#fff' : '#000'} />
+                                <Text className="font-bold">Message</Text>
+                            </View>
+                        )}
+                    </Button>
+                    <Button
+                        className="flex-1"
+                        size="lg"
+                        onPress={() => {
+                            if (!isAuthenticated) {
+                                Toast.error('Please login to contact the agent');
+                                return;
+                            }
+                            else {
+                                // @ts-ignore
+                                bottomSheetRef.current?.present();
+                            }
+                        }}
+                    >
+                        <Text className="font-bold">Request Info</Text>
+                    </Button>
+                </View>
+            )}
             <PropertyRequestSheet
                 ref={bottomSheetRef}
                 propertyId={Number(property.id)}
                 listingType={property.listing_type}
                 propertyTitle={property.title}
             />
+
 
             {/* Image Viewer */}
             {images.length > 0 && (

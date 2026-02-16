@@ -51,6 +51,10 @@ If you don't specify any component names, you'll be prompted to select which com
 - 🔥 Edge to Edge enabled
 - 📱 Runs on iOS, Android, and Web
 
+## UI Development Guidelines
+
+Before making any changes to the UI, please read the React Native Reusables documentation to ensure consistency and proper usage of components: [https://reactnativereusables.com/docs](https://reactnativereusables.com/docs)
+
 ## Learn More
 
 To dive deeper into the technologies used:

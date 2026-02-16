@@ -12,6 +12,7 @@ import { PropertyCard } from '@/components/property-card';
 import { useRefresh } from '@/lib/shared/hooks/use-refresh';
 import { Toast } from 'toastify-react-native';
 import { useGetAds } from '@/lib/feature/Ads/hooks/use-get-ads';
+import { MEDIA_URL } from '@/lib/core/config/constants';
 
 
 
@@ -41,7 +42,7 @@ export default function Home() {
           <View className="flex-row items-center justify-between px-4 py-4">
             <View className="flex-row items-center gap-3">
               <Avatar alt={''} className="border-border h-10 w-10 border">
-                <AvatarImage source={{ uri: 'https://github.com/shadcn.png' }} />
+                <AvatarImage source={{ uri: user?.avatar ? MEDIA_URL + user?.avatar : 'https://github.com/shadcn.png' }} />
                 <AvatarFallback>
                   <Text>{user?.username?.substring(0, 2).toUpperCase() || 'US'}</Text>
                 </AvatarFallback>

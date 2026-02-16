@@ -1,26 +1,25 @@
 import React, { useState, useMemo, useCallback } from 'react';
-import { View, FlatList, TextInput, TouchableOpacity, Image, ActivityIndicator, RefreshControl } from 'react-native';
+import { View, FlatList, TouchableOpacity, ActivityIndicator, RefreshControl } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Text } from '@/components/ui/text';
-import { SearchFilterSheet } from '@/components/search-filter-sheet';
-import { Search as SearchIcon, MapPin, BedDouble, Bath, Ruler } from 'lucide-react-native';
 import { useUniwind } from 'uniwind';
-import { cn } from '@/lib/utils';
 import { SafeAreaView } from '@/components/ui/safe-area-view';
 import { useGetProperties } from '@/lib/feature/Property/hooks/use-get-properties';
 import type { PropertyFilterParams, PropertyListItem } from '@/lib/feature/Property/types/property';
 import { PropertyCard } from '@/components/property-card';
-import { SearchInput } from '@/components/ui/search-input';
 import { useGetAds } from '@/lib/feature/Ads/hooks/use-get-ads';
 import { SearchAdCard } from '@/components/search-ad-card';
 import type { Ad } from '@/lib/feature/Ads/types/ad';
+import { SearchFilterView } from '@/components/search-filter-view';
+import { LocationSearchPage, LocationValue } from '@/components/location-search-page';
+import { Search, ChevronLeft, Filter } from 'lucide-react-native';
 
 export type SearchFilters = {
   province_id?: number;
   city_id?: number;
   listing_type?: 'rent' | 'sale';
-  min_price?: string;
-  max_price?: string;
+  min_price?: number;
+  max_price?: number;
   bedrooms?: number;
   amenities?: number[];
 };
@@ -29,21 +28,24 @@ export default function SearchScreen() {
   const { theme } = useUniwind();
   const router = useRouter();
   const isDarkMode = theme === 'dark';
-  const [searchQuery, setSearchQuery] = useState('');
-  const [activeFilters, setActiveFilters] = useState<SearchFilters>({});
+
+  const [viewMode, setViewMode] = useState<'filters' | 'results' | 'location'>('filters');
+  const [activeFilters, setActiveFilters] = useState<SearchFilters>({ listing_type: 'sale' });
+  const [searchQuery, setSearchQuery] = useState(''); // Kept for legacy compatibility if needed
 
   // Convert UI filters to API params
   const apiFilters: PropertyFilterParams = useMemo(() => ({
     province_id: activeFilters.province_id,
     city_id: activeFilters.city_id,
     listing_type: activeFilters.listing_type,
-    min_price: activeFilters.min_price ? parseInt(activeFilters.min_price, 10) : undefined,
-    max_price: activeFilters.max_price ? parseInt(activeFilters.max_price, 10) : undefined,
+    min_price: activeFilters.min_price,
+    max_price: activeFilters.max_price,
     bedrooms: activeFilters.bedrooms && activeFilters.bedrooms > 0 ? activeFilters.bedrooms : undefined,
     amenities: activeFilters.amenities,
     page_size: 10,
   }), [activeFilters]);
 
+  // Only fetch when in results mode or aggressively prefetch
   const {
     data,
     fetchNextPage,
@@ -53,7 +55,9 @@ export default function SearchScreen() {
     isError,
     refetch,
     isRefetching,
-  } = useGetProperties(apiFilters, searchQuery);
+  } = useGetProperties(apiFilters, searchQuery); // Query is always active for prefetching count
+
+  const totalCount = data?.pages[0]?.count ?? 0;
 
   // Fetch search ads
   const { data: searchAds } = useGetAds('search');
@@ -83,14 +87,18 @@ export default function SearchScreen() {
     return result;
   }, [data, searchAds]);
 
-  const properties = useMemo(() => {
-    return data?.pages.flatMap(page => page.items) ?? [];
-  }, [data]);
-
-  const totalCount = data?.pages[0]?.count ?? 0;
-
   const handleFilterApply = useCallback((filters: SearchFilters) => {
     setActiveFilters(filters);
+    setViewMode('results');
+  }, []);
+
+  const handleLocationSelect = useCallback((value: LocationValue) => {
+    setActiveFilters(prev => ({
+      ...prev,
+      province_id: value.province_id,
+      city_id: value.city_id
+    }));
+    setViewMode('filters');
   }, []);
 
   const handleLoadMore = useCallback(() => {
@@ -121,17 +129,53 @@ export default function SearchScreen() {
       <View className="flex-1 items-center justify-center py-20">
         <Text className="text-muted-foreground text-lg">No properties found</Text>
         <Text className="text-muted-foreground text-sm mt-2">Try adjusting your filters</Text>
+        <TouchableOpacity onPress={() => setViewMode('filters')} className="mt-4">
+          <Text className="text-primary font-bold">Adjust Filters</Text>
+        </TouchableOpacity>
       </View>
     );
   }, [isLoading]);
 
+  // View Routing
+  if (viewMode === 'location') {
+    return (
+      <LocationSearchPage
+        onBack={() => setViewMode('filters')}
+        onSelect={handleLocationSelect}
+        initialValue={{ province_id: activeFilters.province_id, city_id: activeFilters.city_id }}
+      />
+    );
+  }
+
+  if (viewMode === 'filters') {
+    return (
+      <SafeAreaView className="flex-1 bg-background" edges={['top']}>
+        <SearchFilterView
+          onApply={handleFilterApply}
+          initialFilters={activeFilters}
+          onLocationClick={() => setViewMode('location')}
+          totalCount={totalCount}
+        />
+      </SafeAreaView>
+    )
+  }
+
+  // Results View ... (rest is same)
   return (
     <SafeAreaView className="flex-1 bg-background" edges={['top']}>
       <View className="flex-1 px-4">
-        {/* Header / Search Bar */}
-        <View className="flex-row items-center gap-3 py-4">
-          <SearchInput className='flex-1' onValueChange={setSearchQuery} defaultValue={searchQuery} placeholder="Search properties..." debounceMs={500} />
-          <SearchFilterSheet onApply={handleFilterApply} initialFilters={activeFilters} />
+        {/* Header with Back to Filters */}
+        <View className="flex-row items-center justify-between py-4 border-b border-border mb-2">
+          <TouchableOpacity onPress={() => setViewMode('filters')} className="flex-row items-center gap-1">
+            <ChevronLeft size={24} color={isDarkMode ? '#fff' : '#000'} />
+            <View className="bg-muted/20 px-3 py-2 rounded-lg flex-row items-center gap-2">
+              <Filter size={16} color={isDarkMode ? '#fff' : '#000'} />
+              <Text className="font-medium">Filters / Search</Text>
+            </View>
+          </TouchableOpacity>
+          <Text className="text-sm font-medium text-muted-foreground">
+            {totalCount} {totalCount === 1 ? 'Result' : 'Results'}
+          </Text>
         </View>
 
         {/* Loading State */}
@@ -165,11 +209,6 @@ export default function SearchScreen() {
             onEndReachedThreshold={0.5}
             ListFooterComponent={renderFooter}
             ListEmptyComponent={renderEmpty}
-            ListHeaderComponent={() => (
-              <Text className="text-lg font-semibold mb-4">
-                {totalCount} {totalCount === 1 ? 'Result' : 'Results'} found
-              </Text>
-            )}
             refreshControl={
               <RefreshControl
                 refreshing={isRefetching}

@@ -10,10 +10,12 @@ import { useDeleteProperty } from '@/lib/feature/Property/hooks/use-delete-prope
 import { MyPropertyCard } from '@/components/my-property-card';
 import type { PropertyListItem } from '@/lib/feature/Property/types/property';
 import { Toast } from 'toastify-react-native';
+import useAuth from '@/lib/feature/User/store/useAuth';
 
 export default function MyPropertiesScreen() {
     const { theme } = useUniwind();
     const router = useRouter();
+    const { user } = useAuth();
     const isDarkMode = theme === 'dark';
 
     const {
@@ -85,16 +87,18 @@ export default function MyPropertiesScreen() {
                 <Text className="text-muted-foreground text-center mb-6 px-8">
                     Start by adding your first property listing
                 </Text>
-                <TouchableOpacity
-                    onPress={() => router.push('/property/create')}
-                    className="bg-primary px-6 py-3 rounded-xl flex-row items-center gap-2"
-                >
-                    <Plus size={20} color={isDarkMode ? '#000' : '#fff'} />
-                    <Text className="text-primary-foreground font-semibold">Add Property</Text>
-                </TouchableOpacity>
+                {user?.subscription?.active && (
+                    <TouchableOpacity
+                        onPress={() => router.push('/property/create')}
+                        className="bg-primary px-6 py-3 rounded-xl flex-row items-center gap-2"
+                    >
+                        <Plus size={20} color={isDarkMode ? '#000' : '#fff'} />
+                        <Text className="text-primary-foreground font-semibold">Add Property</Text>
+                    </TouchableOpacity>
+                )}
             </View>
         );
-    }, [isLoading, isDarkMode, router]);
+    }, [isLoading, isDarkMode, router, user]);
 
     return (
         <SafeAreaView className="flex-1 bg-background" edges={{ top: 'off' }}>
@@ -103,14 +107,14 @@ export default function MyPropertiesScreen() {
                     headerShown: true,
                     title: 'My Properties',
                     headerBackTitle: 'Back',
-                    headerRight: () => (
+                    headerRight: () => user?.subscription?.active ? (
                         <TouchableOpacity
                             onPress={() => router.push('/property/create')}
                             className="mr-2"
                         >
                             <Plus size={24} color={isDarkMode ? '#fff' : '#000'} />
                         </TouchableOpacity>
-                    ),
+                    ) : null,
                 }}
             />
 
