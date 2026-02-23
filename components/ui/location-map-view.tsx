@@ -6,6 +6,7 @@ import { Navigation } from 'lucide-react-native';
 import { useUniwind } from 'uniwind';
 
 // Free OpenStreetMap style URL
+// Free OpenStreetMap style URL
 const OSM_STYLE_URL = 'https://tiles.openfreemap.org/styles/liberty';
 
 interface LocationMapViewProps {
@@ -26,16 +27,6 @@ export function LocationMapView({
 
     const openInMaps = async () => {
         const label = encodeURIComponent(title);
-
-        // Waze URL
-        const wazeUrl = `waze://?ll=${latitude},${longitude}&navigate=yes`;
-
-        // Try Waze first
-        const wazeSupported = await Linking.canOpenURL(wazeUrl);
-        if (wazeSupported) {
-            Linking.openURL(wazeUrl);
-            return;
-        }
 
         // Fallback to system maps
         const url = Platform.select({

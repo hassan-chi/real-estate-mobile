@@ -22,6 +22,7 @@ export const completeProfileSchema = z.object({
 export type CompleteProfileFormData = z.infer<typeof completeProfileSchema>;
 
 type User = {
+  id: number;
   username: string;
   phone: string;
   email: string;
@@ -37,6 +38,7 @@ type User = {
   total_sold_properties: number;
   total_rented_properties: number;
   total_active_listings: number;
+  avatar: string | null;
 };
 
 type LoginPayload = {
@@ -90,5 +92,29 @@ export type {
   City,
   Country,
   Province,
-  CompleteProfilePayload
+  CompleteProfilePayload,
+  UpdateProfilePayload
+};
+
+// Zod schema for update profile validation
+export const updateProfileSchema = z.object({
+  username: z.string()
+    .min(3, 'Username must be at least 3 characters')
+    .max(30, 'Username must be at most 30 characters')
+    .regex(/^[a-zA-Z0-9_.]+$/, 'Letters, numbers, underscore, and dot only')
+    .optional(),
+  email: z.string().email('Invalid email format').optional().or(z.literal('')),
+  country_id: z.number().positive('Country is required').optional(),
+  province_id: z.number().positive('Province is required').optional(),
+  city_id: z.number().positive('City is required').optional(),
+});
+
+export type UpdateProfileFormData = z.infer<typeof updateProfileSchema>;
+
+type UpdateProfilePayload = {
+  username?: string;
+  email?: string;
+  country_id?: number;
+  province_id?: number;
+  city_id?: number;
 };

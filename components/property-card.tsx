@@ -33,7 +33,7 @@ export function PropertyCard({ property, onPress }: PropertyCardProps) {
             {/* Image Section */}
             <View className="relative h-60 w-full">
                 <Image
-                    source={{ uri: MEDIA_URL + property?.images?.filter((img) => img.is_cover)[0].url || 'https://via.placeholder.com/400x300?text=No+Image' }}
+                    source={{ uri: MEDIA_URL + property?.images?.filter((img) => img.is_cover)[0]?.url || 'https://via.placeholder.com/400x300?text=No+Image' }}
                     className="w-full h-full"
                     resizeMode="cover"
                 />
@@ -75,7 +75,7 @@ export function PropertyCard({ property, onPress }: PropertyCardProps) {
                 </View>
 
                 {/* Divider/Spacing */}
-                <View className="h-[1px] bg-border/50 my-1" />
+                <View className="h-px bg-border/50 my-1" />
 
                 {/* Specs */}
                 <View className="flex-row justify-between items-center px-1">

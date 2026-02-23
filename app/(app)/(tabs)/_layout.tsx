@@ -166,7 +166,7 @@ function CustomTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
 
 export default function TabsLayout() {
   const { colors } = useTheme();
-  const { setUser , isAuthenticated } = useAuth();
+  const { setUser, isAuthenticated } = useAuth();
   const userQuery = useUser(isAuthenticated);
   useRequestCheck({
     service: userQuery,

@@ -13,6 +13,7 @@ import useAuth from '@/lib/feature/User/store/useAuth';
 import axiosInstance from '@/lib/core/api/client';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { OneSignal } from 'react-native-onesignal';
+import { Toast } from 'toastify-react-native';
 
 export function OtpVerifyForm() {
   const { setIsAuthenticated } = useAuth();
@@ -51,6 +52,9 @@ export function OtpVerifyForm() {
       }
       router.replace('/');
     },
+    extraCallableOnError() {
+      Toast.error(verifyMutation.error?.data?.message);
+    },
   });
 
   useRequestCheck({
@@ -58,6 +62,9 @@ export function OtpVerifyForm() {
     successMsg: 'A new Code Has Been Sent',
     extraCallableOnSuccess: () => {
       setToken(loginMutation.data?.token as string);
+    },
+    extraCallableOnError() {
+      Toast.error(loginMutation.error?.data?.message);
     },
   });
 

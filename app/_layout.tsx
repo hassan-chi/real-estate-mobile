@@ -1,6 +1,7 @@
 import '@/global.css';
 
 import { NAV_THEME } from '@/lib/theme';
+import MapLibreGL from '@maplibre/maplibre-react-native';
 import { ThemeProvider } from '@react-navigation/native';
 import { PortalHost } from '@rn-primitives/portal';
 import { Slot } from 'expo-router';
@@ -17,7 +18,7 @@ import axiosInstance from '@/lib/core/api/client';
 import { ActivityIndicator, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
-import { LogLevel , OneSignal } from 'react-native-onesignal';
+import { LogLevel, OneSignal } from 'react-native-onesignal';
 import * as Notifications from 'expo-notifications';
 
 export { ErrorBoundary } from 'expo-router';
@@ -56,7 +57,7 @@ export default function RootLayout() {
         }
 
         if (jsonValue && jsonValue.token) {
-          axiosInstance.defaults.headers.common['Authorization'] = `Bearer ${jsonValue.token}`;
+          axiosInstance.defaults.headers.common['Authorization'] = `Bearer ${jsonValue.token} `;
           setToken(jsonValue.token);
           setIsAuthenticated(true);
           setIsAuthLoading(false);

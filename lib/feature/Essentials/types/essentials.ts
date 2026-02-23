@@ -21,4 +21,12 @@ export type EssentialsResponse = {
     listing_type: string[];
 };
 
+export type LocationSearchResult = {
+    city_id: number;
+    city_name: string;
+    province_id: number;
+    province_name: string;
+    display_name: string;
+};
+
 export type { Country, Province, City };

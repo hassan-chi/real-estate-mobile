@@ -51,6 +51,7 @@ export type PropertyListItem = {
     furnished: boolean;
     amenities: Amenity[];
     images: PropertyImage[];
+    owner_id: number;
 };
 
 export type PropertyFilterParams = {
